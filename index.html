@@ -163,6 +163,22 @@
       #printArea thead { display: table-header-group; }
       #printArea tr { break-inside: avoid; page-break-inside: avoid; }
     }
+
+    /* V7 3D-Layered Personal Roadmap */
+    .rm3d-stage { position: relative; background: linear-gradient(160deg, rgba(235,231,218,0.65), rgba(255,255,255,0.88)); border: 1px solid var(--border-soft); border-radius: 22px; padding: 24px 18px 28px; overflow: hidden; }
+    .dark .rm3d-stage { background: linear-gradient(160deg, rgba(30,41,59,0.75), rgba(15,23,42,0.92)); }
+    .rm3d-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 22px 18px; position: relative; z-index: 2; }
+    .rm3d-card { position: relative; background: var(--bg-card-solid); border-radius: 18px; padding: 14px 14px 12px; border: 1.5px solid var(--border-soft); box-shadow: 0 10px 24px -10px rgba(54,95,128,0.20), 0 3px 0 0 rgba(78,128,168,0.16); transition: transform .22s ease, box-shadow .22s ease; cursor: pointer; }
+    .rm3d-card:hover { transform: translateY(-4px); box-shadow: 0 18px 32px -12px rgba(54,95,128,0.28), 0 5px 0 0 rgba(78,128,168,0.24); }
+    .rm3d-card.is-done { border-color: rgba(46,139,87,0.45); box-shadow: 0 10px 22px -10px rgba(46,139,87,0.22), 0 3px 0 0 rgba(46,139,87,0.22); }
+    .rm3d-card.is-active { border-color: #FF6B5B; box-shadow: 0 14px 28px -8px rgba(255,107,91,0.32), 0 4px 0 0 rgba(255,107,91,0.35); transform: translateY(-3px); }
+    .rm3d-pin { position: absolute; top: -12px; left: 14px; padding: 2px 9px; border-radius: 999px; font-size: 10px; font-weight: 800; color: #FFF; box-shadow: 0 4px 10px rgba(0,0,0,0.18); }
+    .rm3d-pin.active { background: linear-gradient(135deg,#FF6B5B,#E25343); animation: rmPulse 2.2s infinite; }
+    .rm3d-pin.done { background: linear-gradient(135deg,#2E8B57,#166549); }
+    .rm3d-pin.upcoming { background: linear-gradient(135deg,#4E80A8,#365F80); }
+    @keyframes rmPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,107,91,0.45); } 50% { box-shadow: 0 0 0 7px rgba(255,107,91,0); } }
+    .gen-drop-zone.drag-over { outline: 2px dashed #0D9488; background: rgba(13,148,136,0.08) !important; }
+    .print-page-break { page-break-after: always; break-after: page; }
   </style>
 </head>
 <body>
@@ -337,7 +353,12 @@
               <button type="button" onclick="shiftWeekOffset(1)" title="هفته بعد" class="w-6 h-6 rounded-lg text-xs font-bold">›</button>
             </div>
             <div id="specOnlyControls" class="flex items-center flex-wrap gap-2">
-              <select id="targetExamSelect" onchange="updateTargetExam(this.value)" class="text-xs font-bold px-2.5 py-1.5 rounded-xl focus:outline-none cursor-pointer" style="background:var(--bg-subtle)"></select>
+              <div class="inline-flex items-center gap-0.5 px-1 py-0.5 rounded-xl" style="background:var(--bg-subtle)">
+                <button type="button" onclick="shiftActiveTarget(-1)" title="بازه / آزمون قبل" class="w-6 h-6 rounded-lg text-xs font-extrabold hover:opacity-80">‹</button>
+                <span id="targetExamNavLabel" class="text-xs font-extrabold px-2 py-1 select-none" style="color:var(--brand-deep)">آزمون ۱</span>
+                <button type="button" onclick="shiftActiveTarget(1)" title="بازه / آزمون بعد" class="w-6 h-6 rounded-lg text-xs font-extrabold hover:opacity-80">›</button>
+                <select id="targetExamSelect" onchange="updateTargetExam(this.value)" class="hidden"></select>
+              </div>
               <div class="inline-flex p-0.5 rounded-xl" style="background:var(--bg-subtle)">
                 <button type="button" id="phase1Btn" onclick="setExamPhase(1)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">هفته ۱ (مطالعه)</button>
                 <button type="button" id="phase2Btn" onclick="setExamPhase(2)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">هفته ۲ (تست)</button>
@@ -346,20 +367,24 @@
                 <input id="lateStarterToggle" type="checkbox" onchange="toggleLateStarter(this.checked)" class="accent-amber-600 w-3.5 h-3.5" />
                 <span>دیرشروع</span>
               </label>
-              <label title="ادامه خودکار به آزمون/بازه بعدی در همان هفته پس از اتمام مباحث فعلی" class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer px-2.5 py-1.5 rounded-xl" style="background:var(--bg-subtle)">
-                <input id="catchUpToggle" type="checkbox" onchange="toggleCatchUp(this.checked)" class="accent-sky-700 w-3.5 h-3.5" />
-                <span>پیشروی پیوسته</span>
-              </label>
+              <select id="fillModeSelect" onchange="updateFillMode(this.value)" title="منطق پر کردن زمان اضافه پس از تکمیل بازه فعال" class="text-xs font-bold px-2.5 py-1.5 rounded-xl focus:outline-none cursor-pointer" style="background:var(--bg-subtle);color:var(--brand-deep)">
+                <option value="block_forward">پیشروی پیوسته: نگاه به جلو ⏩</option>
+                <option value="block_review">تکمیل بازه + مرور عقب ⏪</option>
+                <option value="block_only">فقط همین بازه 🎯</option>
+              </select>
+              <input id="catchUpToggle" type="checkbox" class="hidden" />
             </div>
           </div>
           <div class="flex items-center flex-wrap gap-2">
             <button type="button" onclick="togglePoolDrawer()" class="px-3 py-1.5 rounded-xl text-xs font-bold border" style="background:var(--bg-card);border-color:var(--border-strong);color:var(--brand-deep)">بانک مباحث</button>
             <button type="button" onclick="openReminderModal()" title="ثبت یادآور برای هفته بعد یا تاریخ خاص" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border" style="background:var(--yellow-bg);border-color:var(--yellow-border);color:var(--yellow-text)">📌 یادآور</button>
+            <button type="button" onclick="promptSavePlanArchive(false)" title="ذخیره نسخه این هفته در آرشیو پرونده دانش‌آموز" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border" style="background:var(--brand-soft);border-color:var(--border-strong);color:var(--brand-deep)">💾 آرشیو</button>
             <button type="button" onclick="smartAutoFillCurrent()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm" style="background:linear-gradient(135deg,#315A74,#4B7E9F)">چیدمان هوشمند</button>
             <button type="button" onclick="openCommitProgressModal()" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition hover:opacity-90" style="background:var(--green-bg);color:var(--green-text);border-color:var(--green-border)">✓ تایید و ثبت در پیشروی</button>
             <button type="button" onclick="clearCurrentPlan()" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold" style="color:#DC2626;background:rgba(220,38,38,0.08)">پاک کردن</button>
           </div>
         </div>
+        <div id="reviewExamBanner" class="hidden px-3.5 py-2.5 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs font-bold" style="background:rgba(78,128,168,0.11);border:1px solid rgba(78,128,168,0.32);color:var(--brand-deep)"></div>
 
         <div id="specWorkspace" class="space-y-4">
           <!-- Collapsible Topic Pool -->
@@ -452,6 +477,7 @@
             <button type="button" id="tsubj-شیمی" onclick="setTrackerSubject('شیمی')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold">شیمی</button>
             <button type="button" id="tsubj-ریاضی" onclick="setTrackerSubject('ریاضی')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold">ریاضی</button>
             <button type="button" id="tsubj-عمومی" onclick="setTrackerSubject('عمومی')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold">عمومی دوازدهم</button>
+            <button type="button" id="tsubj-ویدیو" onclick="setTrackerSubject('ویدیو')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold">🎬 بانک ویدیوها</button>
           </div>
           <div class="flex items-center flex-wrap gap-2">
             <div class="inline-flex p-0.5 rounded-xl gap-0.5" style="background:var(--bg-subtle)">
@@ -513,8 +539,11 @@
                   </select>
                 </div>
                 <div>
-                  <label class="block mb-1" style="color:var(--text-muted)">ساعت مطالعه روزانه</label>
-                  <input id="crmDefaultHours" type="number" min="2" max="14" oninput="saveCrmFields()" class="w-full px-2.5 py-1.5 rounded-xl border focus:outline-none" style="background:var(--bg-subtle);border-color:var(--border-soft)" />
+                  <label class="block mb-1" style="color:var(--text-muted)">ساعت مطالعه روزانه (کل)</label>
+                  <div class="flex items-center gap-1">
+                    <input id="crmDefaultHours" type="number" min="2" max="16" oninput="saveCrmFields()" class="w-full px-2.5 py-1.5 rounded-xl border focus:outline-none" style="background:var(--bg-subtle);border-color:var(--border-soft)" />
+                    <button type="button" onclick="openStudyHoursModal()" title="تفکیک تخصصی/عمومی و تنظیم ساعت ثابت هر روز هفته" class="px-2 py-1.5 rounded-xl border font-bold shrink-0 hover:opacity-85" style="background:var(--brand-soft);border-color:var(--brand-mid);color:var(--brand-deep)">⚙</button>
+                  </div>
                 </div>
                 <div>
                   <label class="block mb-1" style="color:var(--text-muted)">تماس / تلگرام</label>
@@ -617,6 +646,15 @@
 
           <!-- Right: 5-Axis + Tags + Notes -->
           <div class="lg:col-span-5 space-y-4">
+            <!-- Weekly Plans Archive Card inside Student Profile -->
+            <div class="card p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-sm font-extrabold" style="color:var(--brand-deep)">🗂️ آرشیو برنامه‌های هفتگی</h2>
+                <button type="button" onclick="promptSavePlanArchive(false)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold" style="background:var(--brand-soft);color:var(--brand-deep)">+ ذخیره برنامه فعلی</button>
+              </div>
+              <div id="crmArchiveList" class="space-y-1.5 max-h-52 overflow-y-auto pr-0.5"></div>
+            </div>
+
             <div class="card p-4 space-y-3">
               <div class="flex items-center justify-between">
                 <h2 class="text-sm font-extrabold" style="color:var(--brand-deep)">پروفایل ۵ محوره فایو</h2>
@@ -718,13 +756,24 @@
         <!-- Stage 2 & 3: Generated Editable 2-Week Blocks + Activate + PDF Export -->
         <div id="rmResultBox" class="card p-4 space-y-3 hidden">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-extrabold" style="color:var(--brand-deep)">جدول بودجه‌بندی دوهفته‌ای اختصاصی (قابل ادیت قبل از تایید)</h3>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm font-extrabold" style="color:var(--brand-deep)">نقشه راه دوهفته‌ای اختصاصی (منتهی به جمعه)</h3>
+              <div class="inline-flex p-0.5 rounded-xl text-[11px] font-bold" style="background:var(--bg-subtle)">
+                <button type="button" id="rmView3dBtn" onclick="setRoadmapViewMode('3d')" class="px-2.5 py-1 rounded-lg transition">🗺️ مسیر سه‌بعدی</button>
+                <button type="button" id="rmViewTblBtn" onclick="setRoadmapViewMode('table')" class="px-2.5 py-1 rounded-lg transition">📋 جدول ویرایش</button>
+              </div>
+            </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl cursor-pointer" style="background:var(--bg-subtle)">
                 <input id="rmPdfShowMaze" type="checkbox" class="accent-sky-700 w-3.5 h-3.5" />
-                <span>نمایش مرز آزمون ماز در PDF</span>
+                <span>مرز آزمون ماز در PDF</span>
               </label>
-              <button type="button" onclick="printCustomRoadmapPdf()" class="px-3 py-1.5 rounded-xl font-bold border" style="border-color:var(--brand-mid);color:var(--brand-deep);background:var(--brand-soft)">PDF نقشه راه (A4)</button>
+              <select id="rmPdfMode" class="px-2 py-1.5 rounded-xl border text-[11px] font-bold" style="background:var(--bg-subtle);border-color:var(--border-soft)">
+                <option value="both">PDF کامل (پوستر ۳بعدی + جدول)</option>
+                <option value="poster">فقط صفحه ۱ (پوستر سه‌بعدی)</option>
+                <option value="table">فقط جدول تفصیلی</option>
+              </select>
+              <button type="button" onclick="printCustomRoadmapPdf()" class="px-3 py-1.5 rounded-xl font-bold border" style="border-color:var(--brand-mid);color:var(--brand-deep);background:var(--brand-soft)">چاپ PDF (A4)</button>
               <button type="button" id="rmActivateBtn" onclick="toggleActivateCustomRoadmap()" class="px-3.5 py-1.5 rounded-xl font-bold text-white" style="background:#166549">✓ تایید و فعال‌سازی در برنامه‌ریز</button>
             </div>
           </div>
@@ -1274,6 +1323,85 @@
     </div>
   </div>
 
+
+  <!-- Study Hours Split & Per-Weekday Fixed Schedule Modal -->
+  <div id="studyHoursModal" class="modal-backdrop no-print">
+    <div class="modal-card w-full max-w-md p-5 space-y-3.5 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold" style="color:var(--brand-deep)">⚙ تفکیک ساعت مطالعه و برنامه ثابت روزهای هفته</h3>
+        <button type="button" onclick="closeModal('studyHoursModal')" class="opacity-60 hover:opacity-100">✕</button>
+      </div>
+      <div class="subtle-box p-3 space-y-2">
+        <div class="text-[11px] font-bold" style="color:var(--brand-deep)">اعمال سریع روی همه روزها:</div>
+        <div class="grid grid-cols-3 gap-2 items-end">
+          <div>
+            <label class="block mb-1 text-[10.5px]" style="color:var(--text-muted)">تخصصی (ساعت)</label>
+            <input id="shQuickSpec" type="number" min="0" max="15" value="8" class="w-full px-2 py-1.5 rounded-lg border text-center font-bold" style="background:var(--bg-card-solid);border-color:var(--border-soft)" />
+          </div>
+          <div>
+            <label class="block mb-1 text-[10.5px]" style="color:var(--text-muted)">عمومی (ساعت)</label>
+            <input id="shQuickGen" type="number" min="0" max="5" value="1" class="w-full px-2 py-1.5 rounded-lg border text-center font-bold" style="background:var(--bg-card-solid);border-color:var(--border-soft)" />
+          </div>
+          <button type="button" onclick="applyQuickHoursToAllDays()" class="py-1.5 px-2 rounded-lg font-bold text-white" style="background:#4E80A8">اعمال به همه</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-separate border-spacing-y-1">
+          <thead>
+            <tr style="color:var(--text-muted)" class="text-[10.5px]">
+              <th class="text-right px-2">روز هفته</th>
+              <th class="text-center">تخصصی (س)</th>
+              <th class="text-center">عمومی (س)</th>
+              <th class="text-center">جمع روز</th>
+            </tr>
+          </thead>
+          <tbody id="studyHoursWeekBody"></tbody>
+        </table>
+      </div>
+      <div id="shWeeklyTotalBox" class="p-2.5 rounded-xl font-extrabold text-center" style="background:var(--brand-soft);color:var(--brand-deep)"></div>
+      <div class="flex gap-2">
+        <button type="button" onclick="saveStudyHoursModal()" class="flex-1 py-2.5 rounded-xl font-bold text-white" style="background:#365F80">ذخیره و اعمال به برنامه و نقشه راه</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan Archive Save / Duplicate Name Conflict Modal -->
+  <div id="archiveConflictModal" class="modal-backdrop no-print">
+    <div class="modal-card w-full max-w-sm p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold" style="color:var(--brand-deep)">💾 ذخیره برنامه در آرشیو دانش‌آموز</h3>
+        <button type="button" onclick="closeModal('archiveConflictModal')" class="opacity-60 hover:opacity-100">✕</button>
+      </div>
+      <div id="acConflictNotice" class="hidden p-2.5 rounded-xl text-[11px] font-bold" style="background:var(--yellow-bg);border:1px solid var(--yellow-border);color:var(--yellow-text)"></div>
+      <div>
+        <label class="block mb-1" style="color:var(--text-muted)">عنوان نسخه آرشیو (پیش‌فرض بازه تاریخ برنامه):</label>
+        <input id="acTitleInput" type="text" class="w-full px-3 py-2 rounded-xl border font-bold" style="background:var(--bg-subtle);border-color:var(--border-soft)" />
+      </div>
+      <div class="flex gap-2">
+        <button type="button" id="acReplaceBtn" onclick="confirmSaveArchive('replace')" class="hidden flex-1 py-2.5 rounded-xl font-bold text-white" style="background:#FF6B5B">جایگزین شود</button>
+        <button type="button" id="acSaveNewBtn" onclick="confirmSaveArchive('new')" class="flex-1 py-2.5 rounded-xl font-bold text-white" style="background:#365F80">ذخیره در آرشیو</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Archive Viewer Modal -->
+  <div id="archiveViewerModal" class="modal-backdrop no-print">
+    <div class="modal-card w-full max-w-4xl p-5 space-y-3 text-xs max-h-[88vh] flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 id="avTitle" class="text-sm font-extrabold" style="color:var(--brand-deep)">مشاهده برنامه آرشیوشده</h3>
+          <div id="avMeta" class="text-[11px]" style="color:var(--text-muted)"></div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="printCurrentArchivePdf()" class="px-2.5 py-1.5 rounded-xl font-bold border" style="border-color:var(--brand-mid);color:var(--brand-deep);background:var(--brand-soft)">🖨️ چاپ مجدد PDF</button>
+          <button type="button" onclick="restoreCurrentArchiveToWorkspace()" class="px-2.5 py-1.5 rounded-xl font-bold text-white" style="background:#166549">↩️ بازگردانی به میز کار</button>
+          <button type="button" onclick="closeModal('archiveViewerModal')" class="opacity-60 hover:opacity-100 px-1.5 text-sm">✕</button>
+        </div>
+      </div>
+      <div id="avBody" class="overflow-auto flex-1"></div>
+    </div>
+  </div>
+
   <div id="printArea"></div>
 
   <script>
@@ -1284,7 +1412,7 @@
     const SUBJECTS = ['زیست','فیزیک','شیمی','ریاضی'];
     const SUBJ_FULL = { 'زیست':'زیست‌شناسی', 'فیزیک':'فیزیک', 'شیمی':'شیمی', 'ریاضی':'ریاضی' };
     const DAYS = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
-    const GENERAL_STEPS = [{"id": "g_adab_1", "subj": "ادبیات", "title": "ادبیات درس ۱ (مطالعه + تشریحی)"}, {"id": "g_adab_2", "subj": "ادبیات", "title": "ادبیات درس ۲ (مطالعه + تشریحی)"}, {"id": "g_adab_3", "subj": "ادبیات", "title": "ادبیات درس ۳ (مطالعه + تشریحی)"}, {"id": "g_adab_4", "subj": "ادبیات", "title": "ادبیات درس ۴ (مطالعه + تشریحی)"}, {"id": "g_adab_5", "subj": "ادبیات", "title": "ادبیات درس ۵ (مطالعه + تشریحی)"}, {"id": "g_adab_6", "subj": "ادبیات", "title": "ادبیات درس ۶ (مطالعه + تشریحی)"}, {"id": "g_adab_7", "subj": "ادبیات", "title": "ادبیات درس ۷ (مطالعه + تشریحی)"}, {"id": "g_adab_8", "subj": "ادبیات", "title": "ادبیات درس ۸ (مطالعه + تشریحی)"}, {"id": "g_adab_9", "subj": "ادبیات", "title": "ادبیات درس ۹ (مطالعه + تشریحی)"}, {"id": "g_adab_10", "subj": "ادبیات", "title": "ادبیات درس ۱۰ (مطالعه + تشریحی)"}, {"id": "g_adab_11", "subj": "ادبیات", "title": "ادبیات درس ۱۱ (مطالعه + تشریحی)"}, {"id": "g_adab_12", "subj": "ادبیات", "title": "ادبیات درس ۱۲ (مطالعه + تشریحی)"}, {"id": "g_adab_13", "subj": "ادبیات", "title": "ادبیات درس ۱۳ (مطالعه + تشریحی)"}, {"id": "g_adab_14", "subj": "ادبیات", "title": "ادبیات درس ۱۴ (مطالعه + تشریحی)"}, {"id": "g_adab_15", "subj": "ادبیات", "title": "ادبیات درس ۱۵ (مطالعه + تشریحی)"}, {"id": "g_adab_16", "subj": "ادبیات", "title": "ادبیات درس ۱۶ (مطالعه + تشریحی)"}, {"id": "g_adab_17", "subj": "ادبیات", "title": "ادبیات درس ۱۷ (مطالعه + تشریحی)"}, {"id": "g_adab_18", "subj": "ادبیات", "title": "ادبیات درس ۱۸ (مطالعه + تشریحی)"}, {"id": "g_dini_1", "subj": "دینی", "title": "دینی درس ۱ (آیات + تشریحی)"}, {"id": "g_dini_2", "subj": "دینی", "title": "دینی درس ۲ (آیات + تشریحی)"}, {"id": "g_dini_3", "subj": "دینی", "title": "دینی درس ۳ (آیات + تشریحی)"}, {"id": "g_dini_4", "subj": "دینی", "title": "دینی درس ۴ (آیات + تشریحی)"}, {"id": "g_dini_5", "subj": "دینی", "title": "دینی درس ۵ (آیات + تشریحی)"}, {"id": "g_dini_6", "subj": "دینی", "title": "دینی درس ۶ (آیات + تشریحی)"}, {"id": "g_dini_7", "subj": "دینی", "title": "دینی درس ۷ (آیات + تشریحی)"}, {"id": "g_dini_8", "subj": "دینی", "title": "دینی درس ۸ (آیات + تشریحی)"}, {"id": "g_dini_9", "subj": "دینی", "title": "دینی درس ۹ (آیات + تشریحی)"}, {"id": "g_dini_10", "subj": "دینی", "title": "دینی درس ۱۰ (آیات + تشریحی)"}, {"id": "g_arabi_1", "subj": "عربی", "title": "عربی درس ۱ (قواعد + ترجمه)"}, {"id": "g_arabi_2", "subj": "عربی", "title": "عربی درس ۲ (قواعد + ترجمه)"}, {"id": "g_arabi_3", "subj": "عربی", "title": "عربی درس ۳ (قواعد + ترجمه)"}, {"id": "g_arabi_4", "subj": "عربی", "title": "عربی درس ۴ (قواعد + ترجمه)"}, {"id": "g_zaban_1", "subj": "زبان", "title": "زبان درس ۱ (گرامر + ریدینگ)"}, {"id": "g_zaban_2", "subj": "زبان", "title": "زبان درس ۲ (گرامر + ریدینگ)"}, {"id": "g_zaban_3", "subj": "زبان", "title": "زبان درس ۳ (گرامر + ریدینگ)"}, {"id": "g_vocab_base", "subj": "زبان", "title": "لغات پایه زبان (۶ پارت شبانه)"}];
+    const GENERAL_STEPS = [{"id": "g_ad_1", "subj": "ادبیات", "title": "درس ۱ ادبیات (شکر نعمت)", "week": 1}, {"id": "g_ad_2", "subj": "ادبیات", "title": "درس ۲ ادبیات (مست و هشیار)", "week": 2}, {"id": "g_ad_3", "subj": "ادبیات", "title": "درس ۳ ادبیات (آزادی)", "week": 3}, {"id": "g_ad_4", "subj": "ادبیات", "title": "درس ۴ ادبیات (در حقیقت عشق)", "week": 4}, {"id": "g_ad_5", "subj": "ادبیات", "title": "درس ۵ ادبیات (دماوندیه)", "week": 5}, {"id": "g_ad_6", "subj": "ادبیات", "title": "درس ۶ ادبیات (نی‌نامه)", "week": 6}, {"id": "g_ad_7", "subj": "ادبیات", "title": "درس ۷ ادبیات (در امواج سند)", "week": 7}, {"id": "g_ad_8", "subj": "ادبیات", "title": "درس ۸ ادبیات (از پاریز تا پاریس)", "week": 8}, {"id": "g_ad_9", "subj": "ادبیات", "title": "درس ۹ ادبیات (کویر)", "week": 9}, {"id": "g_ad_r1", "subj": "ادبیات", "title": "مرور جامع ادبیات درس ۱ تا ۹", "week": 10, "isReview": true}, {"id": "g_ad_10", "subj": "ادبیات", "title": "درس ۱۰ ادبیات (فصل شکوفایی)", "week": 10}, {"id": "g_ad_11", "subj": "ادبیات", "title": "درس ۱۱ ادبیات (خاک آزادگان)", "week": 11}, {"id": "g_ad_12", "subj": "ادبیات", "title": "درس ۱۲ ادبیات (گذر سیاوش از آتش)", "week": 12}, {"id": "g_ad_13", "subj": "ادبیات", "title": "درس ۱۳ ادبیات (خون‌خواهی)", "week": 13}, {"id": "g_ad_14", "subj": "ادبیات", "title": "درس ۱۴ ادبیات (قصه عینک)", "week": 14}, {"id": "g_ad_15", "subj": "ادبیات", "title": "درس ۱۵ ادبیات (کباب غاز)", "week": 15}, {"id": "g_ad_16", "subj": "ادبیات", "title": "درس ۱۶ ادبیات (گنج حکمت و شعر)", "week": 16}, {"id": "g_ad_17", "subj": "ادبیات", "title": "درس ۱۷ ادبیات (خاموشی دریا)", "week": 17}, {"id": "g_ad_18", "subj": "ادبیات", "title": "درس ۱۸ ادبیات (عشق جاودانی)", "week": 18}, {"id": "g_ad_r2", "subj": "ادبیات", "title": "مرور جامع ادبیات درس ۱۰ تا ۱۸", "week": 19, "isReview": true}, {"id": "g_ad_r3", "subj": "ادبیات", "title": "مرور کل ادبیات ۱ (نمونه‌سوال نهایی)", "week": 20, "isReview": true}, {"id": "g_ad_r4", "subj": "ادبیات", "title": "مرور کل ادبیات ۲ (شبیه‌ساز نهایی)", "week": 20, "isReview": true}, {"id": "g_di_1", "subj": "دینی", "title": "درس ۱ دینی (هستی‌بخش)", "week": 1}, {"id": "g_di_2", "subj": "دینی", "title": "درس ۲ دینی (یگانگی)", "week": 2}, {"id": "g_di_3", "subj": "دینی", "title": "درس ۳ دینی (توحید در عمل)", "week": 3}, {"id": "g_di_4", "subj": "دینی", "title": "درس ۴ دینی (عبودیت)", "week": 4}, {"id": "g_di_5", "subj": "دینی", "title": "درس ۵ دینی (قدرت پرواز)", "week": 5}, {"id": "g_di_r1", "subj": "دینی", "title": "مرور جامع دینی درس ۱ تا ۵", "week": 6, "isReview": true}, {"id": "g_di_6", "subj": "دینی", "title": "درس ۶ دینی (سنت‌های الهی)", "week": 6}, {"id": "g_di_7", "subj": "دینی", "title": "درس ۷ دینی (بازگشت به توبه)", "week": 7}, {"id": "g_di_8", "subj": "دینی", "title": "درس ۸ دینی (پایه‌های استوار)", "week": 8}, {"id": "g_di_9", "subj": "دینی", "title": "درس ۹ دینی (تکریم خانواده)", "week": 9}, {"id": "g_di_10", "subj": "دینی", "title": "درس ۱۰ دینی (در مسیر رشد)", "week": 10}, {"id": "g_di_r2", "subj": "دینی", "title": "مرور جامع دینی درس ۶ تا ۱۰", "week": 11, "isReview": true}, {"id": "g_di_r3", "subj": "دینی", "title": "مرور کل دینی ۱ (نهایی)", "week": 12, "isReview": true}, {"id": "g_di_r4", "subj": "دینی", "title": "مرور کل دینی ۲ (نهایی)", "week": 12, "isReview": true}, {"id": "g_ar_1", "subj": "عربی", "title": "درس ۱ عربی (ترجمه و قواعد)", "week": 1}, {"id": "g_ar_r1", "subj": "عربی", "title": "مرور کامل درس ۱ عربی", "week": 3, "isReview": true}, {"id": "g_ar_2", "subj": "عربی", "title": "درس ۲ عربی (ترجمه و قواعد)", "week": 5}, {"id": "g_ar_r2", "subj": "عربی", "title": "مرور کامل درس ۲ عربی", "week": 7, "isReview": true}, {"id": "g_ar_3", "subj": "عربی", "title": "درس ۳ عربی (ترجمه و قواعد)", "week": 9}, {"id": "g_ar_r3", "subj": "عربی", "title": "مرور کامل درس ۳ عربی", "week": 10, "isReview": true}, {"id": "g_ar_4", "subj": "عربی", "title": "درس ۴ عربی (ترجمه و قواعد)", "week": 12}, {"id": "g_ar_r4", "subj": "عربی", "title": "مرور کامل درس ۴ عربی", "week": 13, "isReview": true}, {"id": "g_ar_r5", "subj": "عربی", "title": "مرور جامع عربی ۱ (کل کتاب)", "week": 14, "isReview": true}, {"id": "g_ar_r6", "subj": "عربی", "title": "مرور جامع عربی ۲ (شبیه‌ساز نهایی)", "week": 15, "isReview": true}, {"id": "g_en_1", "subj": "زبان", "title": "درس ۱ زبان (گرامر و درک مطلب)", "week": 1}, {"id": "g_en_r1", "subj": "زبان", "title": "مرور و ریدینگ درس ۱ زبان", "week": 2, "isReview": true}, {"id": "g_en_2", "subj": "زبان", "title": "درس ۲ زبان (گرامر و درک مطلب)", "week": 3}, {"id": "g_en_r2", "subj": "زبان", "title": "مرور و ریدینگ درس ۲ زبان", "week": 4, "isReview": true}, {"id": "g_en_3", "subj": "زبان", "title": "درس ۳ زبان (گرامر و درک مطلب)", "week": 5}, {"id": "g_en_r3", "subj": "زبان", "title": "مرور و ریدینگ درس ۳ زبان", "week": 6, "isReview": true}, {"id": "g_en_r4", "subj": "زبان", "title": "مرور جامع زبان ۱ (کل کتاب)", "week": 7, "isReview": true}, {"id": "g_en_r5", "subj": "زبان", "title": "مرور جامع زبان ۲ (نمونه‌سوال نهایی)", "week": 8, "isReview": true}, {"id": "g_vocab_base", "subj": "زبان", "title": "لغات شبانه پایه و دوازدهم", "week": 1}];
     const FIVE_AXIS_NAMES = [
       'برنامه‌ریزی، اجرا و مدیریت زمان',
       'مسائل ذهنی، انگیزشی و روان‌شناختی',
@@ -1624,17 +1752,24 @@
         });
       });
 
+      if (!st.committedMastery) st.committedMastery = { ...st.mastery };
       pendingCommitUpdates = [];
       Object.entries(statsByTopic).forEach(([tid, info]) => {
-        const cur = st.mastery[tid] || 'white';
-        let next = cur;
-        if (info.test >= 2 || (cur === 'yellow' && info.test >= 1) || (info.study >= 1 && info.test >= 2)) {
+        // Compare against TRUE pre-week committed state (st.committedMastery), NEVER live-mutated st.mastery!
+        const base = st.committedMastery[tid] || 'white';
+        const bItem = BUDGET.find(x => x.id === tid);
+        const reqParts = bItem ? getRequiredTestParts(st, bItem) : 2;
+        const totalTestParts = info.test + info.review;
+        let next = base;
+        if (base === 'green') {
           next = 'green';
-        } else if (info.study >= 1 || info.test >= 1 || info.review >= 1) {
-          if (cur === 'white') next = 'yellow';
+        } else if (totalTestParts >= reqParts || (base === 'yellow' && totalTestParts >= Math.max(1, reqParts - 1))) {
+          next = 'green';
+        } else if (info.study >= 1 || totalTestParts >= 1) {
+          next = 'yellow';
         }
-        if (next !== cur) {
-          pendingCommitUpdates.push({ tid, title: info.title, from: cur, to: next });
+        if (next !== base) {
+          pendingCommitUpdates.push({ tid, title: info.title, from: base, to: next });
         }
       });
 
@@ -1707,6 +1842,8 @@
           });
         }
       }
+      // Update Video Progress Bank (st.videoProgress) from this week's placed video & video-session test parts!
+      updateVideoProgressFromWeekPlan(st, nDays);
       // Mark scheduled Exam Days as Completed in Exam Roadmap!
       ensureStudentExamTracker(st);
       (st.examDays || []).slice(0, nDays).forEach(exTitle => {
@@ -2395,7 +2532,7 @@
       box.classList.remove('hidden');
       box.innerHTML = due.map(r => `
         <div class="px-3.5 py-2 rounded-2xl flex flex-wrap items-center justify-between gap-2 text-xs font-bold" style="background:var(--yellow-bg);border:1px solid var(--yellow-border);color:var(--yellow-text)">
-          <span>${r.type === 'dated' ? `📅 یادآور تاریخ ${r.dateJalali}:` : '📌 یادداشت برای این هفته:'} <strong>${r.text}</strong></span>
+          <span><span class="px-1.5 py-0.5 rounded-md ml-1" style="background:rgba(255,255,255,0.65)">${st.name}</span> ${r.type === 'dated' ? `📅 یادآور تاریخ ${r.dateJalali}:` : '📌 یادداشت این هفته:'} <strong>${r.text}</strong></span>
           <button type="button" onclick="toggleReminderDone('${st.id}','${r.id}')" class="px-2.5 py-1 rounded-xl text-[10.5px] font-extrabold text-white" style="background:#166549">✓ انجام شد</button>
         </div>`).join('');
     }
@@ -3396,10 +3533,11 @@
       document.getElementById('examDayModalTitle').textContent = `روز آزمون و تحلیل · ${getStudentDays(st)[d].name}`;
       const recBox = document.getElementById('examDayRecBox');
       let recs = [];
+      const isExamAlreadyDone = (titleStr) => (st.examTracker || []).some(ex => ex.done && (titleStr.includes(ex.title) || ex.title.includes(titleStr)));
       if (st.roadmap && st.roadmap.active && st.roadmap.blocks.length) {
         const blk = st.roadmap.blocks[st.roadmap.activeBlockIdx || 0];
         if (blk && blk.mazeCrossings && blk.mazeCrossings.length) {
-          blk.mazeCrossings.forEach(c => recs.push({ title: c, hot: true }));
+          blk.mazeCrossings.forEach(c => { if (!isExamAlreadyDone(c)) recs.push({ title: c, hot: true }); });
         }
       }
       st.examTracker.filter(ex => !ex.done).slice(0, 5).forEach(ex => {
@@ -3414,10 +3552,25 @@
       openModal('examDayModal');
     }
     function saveExamDay() {
-      const st = getSt(); st.examDays[editingExamDay] = document.getElementById('examDayTitleInput').value.trim() || 'آزمون و تحلیل';
+      const st = getSt();
+      st.examDays[editingExamDay] = document.getElementById('examDayTitleInput').value.trim() || 'آزمون و تحلیل';
+      if (!Array.isArray(st.genDayCaps)) st.genDayCaps = [1,1,1,1,1,1,1];
+      if (!Array.isArray(st.genWeekPlan)) st.genWeekPlan = [[],[],[],[],[],[],[]];
+      st.genDayCaps[editingExamDay] = 0;
+      st.genWeekPlan[editingExamDay] = [];
       closeModal('examDayModal'); saveState(); renderMatrix();
+      if (state.planMode === 'gen') renderGeneralWeek();
     }
-    function clearExamDay() { getSt().examDays[editingExamDay] = null; closeModal('examDayModal'); saveState(); renderMatrix(); }
+    function clearExamDay() {
+      const st = getSt();
+      st.examDays[editingExamDay] = null;
+      if (!Array.isArray(st.genDayCaps)) st.genDayCaps = [1,1,1,1,1,1,1];
+      const sDays = getStudentDays(st);
+      const wd = (sDays[editingExamDay] || {}).weekdayIdx ?? editingExamDay;
+      st.genDayCaps[editingExamDay] = Array.isArray(st.weekdayGenCaps) ? (Number(st.weekdayGenCaps[wd]) || 1) : 1;
+      closeModal('examDayModal'); saveState(); renderMatrix();
+      if (state.planMode === 'gen') renderGeneralWeek();
+    }
 
     function openRoutineModal() { document.getElementById('routineTextInput').value = ''; openModal('routineModal'); }
     function applyRecurringRoutine() {
@@ -3542,15 +3695,68 @@
     }
 
     // --- Smart Auto-Fill V5 (Locks, 0h Days, Exact Video Class Days, Video-Only Mode, Max 2 Consecutive Studies, Custom Green Rules, Forward-Only Chronology) ---
+    function extractSessionNumber(title) {
+      if (!title) return null;
+      const en = String(title).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+      const m = en.match(/جلسه\s*(\d+)/);
+      return m ? Number(m[1]) : null;
+    }
+
+    function ensureVideoProgress(st) {
+      if (!st.videoProgress || typeof st.videoProgress !== 'object') st.videoProgress = {};
+      [...SUBJECTS, 'ادبیات','دینی','عربی','زبان'].forEach(s => {
+        if (!st.videoProgress[s]) st.videoProgress[s] = {};
+      });
+    }
+
+    function getVideoSessState(st, subj, sessNum) {
+      ensureVideoProgress(st);
+      const rec = st.videoProgress[subj][sessNum];
+      if (!rec) return { tests: 0, status: 'white' };
+      return rec;
+    }
+
+    function updateVideoProgressFromWeekPlan(st, nDays) {
+      ensureVideoProgress(st);
+      (st.weekPlan || []).slice(0, nDays).forEach(dp => (dp || []).forEach(p => {
+        const sNum = p.videoSess || extractSessionNumber(p.title);
+        if (!sNum || !st.videoProgress[p.subject]) return;
+        const cur = st.videoProgress[p.subject][sNum] || { tests: 0, status: 'white' };
+        if (p.type === 'video') {
+          if (cur.status === 'white') cur.status = 'yellow';
+        } else if (p.type === 'test' || p.type === 'review') {
+          cur.tests = Math.min(2, (Number(cur.tests) || 0) + 1);
+          cur.status = cur.tests >= 2 ? 'green' : 'yellow';
+        }
+        st.videoProgress[p.subject][sNum] = cur;
+      }));
+      for (let d = 0; d < nDays; d++) {
+        getGenDayItems(st, d).forEach(gp => {
+          if (!gp || !st.videoProgress[gp.subj]) return;
+          const sNum = extractSessionNumber(gp.title);
+          if (!sNum) return;
+          const cur = st.videoProgress[gp.subj][sNum] || { tests: 0, status: 'white' };
+          if (gp.stage === 'video') {
+            if (cur.status === 'white') cur.status = 'yellow';
+          } else if (gp.stage === 'qs' || gp.stage === 'review') {
+            cur.tests = Math.min(2, (Number(cur.tests) || 0) + 1);
+            cur.status = cur.tests >= 2 ? 'green' : 'yellow';
+          }
+          st.videoProgress[gp.subj][sNum] = cur;
+        });
+      }
+    }
+
     function smartAutoFill() {
       const st = getSt();
+      ensureVideoProgress(st);
       const phase = st.examPhase || 1;
+      const fillMode = st.fillMode || (st.catchUp === false ? 'block_only' : 'block_forward');
       const nDays = Math.max(1, Math.min(7, Number(st.planDays) || 7));
       const sDays = getStudentDays(st);
       const lockedDays = st.lockedDays || [false,false,false,false,false,false,false];
       const lockedSubjs = st.lockedSubjects || {};
 
-      // Preserve ONLY locked days and locked subjects; clear unlocked cells!
       for (let d = 0; d < nDays; d++) {
         if (lockedDays[d]) continue;
         st.weekPlan[d] = (st.weekPlan[d] || []).filter(p => lockedSubjs[p.subject]);
@@ -3570,7 +3776,17 @@
       const testBySubj  = { 'زیست':[], 'فیزیک':[], 'شیمی':[], 'ریاضی':[] };
       const ovBySubj    = { 'زیست':[], 'فیزیک':[], 'شیمی':[], 'ریاضی':[] };
 
-      // 1) Place configured Video Classes (exact chosen classDays get strict priority first, then floating videos!)
+      // Determine Active Scope IDs (ONLY topics belonging to current active block or target exam!)
+      const hasRoadmap = !!(st.roadmap && st.roadmap.active && st.roadmap.blocks.length);
+      const activeBlockIdx = hasRoadmap ? (st.roadmap.activeBlockIdx || 0) : 0;
+      const activeScopeIds = new Set();
+      if (hasRoadmap) {
+        ((st.roadmap.blocks[activeBlockIdx] || {}).topicIds || []).forEach(id => activeScopeIds.add(id));
+      } else {
+        BUDGET.filter(b => b.exam === st.targetExam).forEach(b => activeScopeIds.add(b.id));
+      }
+
+      // 1) Place configured Video Classes (exact classDays get strict priority!)
       const videoJobs = [];
       SUBJECTS.forEach(subj => {
         if (lockedSubjs[subj]) return;
@@ -3580,9 +3796,8 @@
         const cDays = Array.isArray(cfg.classDays) ? cfg.classDays : [];
         const startSess = Math.max(1, Number(cfg.nextSession) || 1);
         const vHours = Math.max(1, Number(cfg.videoHours) || 3);
-        const vTests = Math.max(0, Number(cfg.videoTests) || 30);
+        const vTests = Math.max(10, Number(cfg.videoTests) || Number(cfg.partTests) || 20);
         if (cDays.length) {
-          // Exact classDays specified: schedule strictly on matching open days in this plan!
           const matchingOpenDays = openDays.filter(d => cDays.includes(sDays[d].weekdayIdx));
           matchingOpenDays.forEach((md, k) => {
             videoJobs.push({ subj, sessNum: startSess + k, vHours, vTests, seq: k, preferredDay: md, strictDay: true });
@@ -3595,11 +3810,11 @@
         }
       });
 
-      // Place strict class-day videos first so floating videos never steal their slot
       videoJobs.sort((a, b) => (a.strictDay === b.strictDay ? (a.seq - b.seq) : (a.strictDay ? -1 : 1)));
       const videosOnDay = {};
       openDays.forEach(d => { videosOnDay[d] = (st.weekPlan[d] || []).filter(p => p.type === 'video').length; });
       const lastDayBySubj = {};
+      const firstVidDayBySubj = {};
       const maxTwoVideoDays = st.defaultHours >= 10 ? openDays.length : Math.min(openDays.length, openDays.length >= 6 ? 3 : 2);
       const countTwoVideoDays = () => openDays.filter(d => videosOnDay[d] >= 2).length;
 
@@ -3629,59 +3844,110 @@
         const vd = openDays[chosenOi];
         videosOnDay[vd]++;
         lastDayBySubj[job.subj] = chosenOi;
+        if (firstVidDayBySubj[job.subj] === undefined) firstVidDayBySubj[job.subj] = { oi: chosenOi, d: vd, sessNum: job.sessNum };
+
         st.weekPlan[vd].push({
           uid: `vid_${job.subj}_${job.sessNum}_${Date.now()}_${Math.random().toString(36).slice(2,4)}`,
-          topicId: null, title: `ویدیو ${SUBJ_FULL[job.subj]} — جلسه ${toFa(job.sessNum)}`,
+          topicId: null, videoSess: job.sessNum, title: `ویدیو ${SUBJ_FULL[job.subj]} — جلسه ${toFa(job.sessNum)}`,
           subject: job.subj, grade: 'ویدیو', type: 'video', testCount: 0, hours: job.vHours
         });
         weekHoursBySubj[job.subj] += job.vHours;
 
-        // Queue companion test part(s) strictly on chosenOi+1 or chosenOi (NEVER earlier!)
-        const minTestDay = (chosenOi + 1 < openDays.length) ? openDays[chosenOi + 1] : vd;
-        if (job.vTests > 0) {
-          testBySubj[job.subj].push({ topicId: null, title: `جلسه ${toFa(job.sessNum)}`, subject: job.subj, grade: 'ویدیو', type: 'test', testCount: job.vTests, hours: 1, minDay: minTestDay, priority: 'gold' });
-          // If videoOnly is ON, push extra session test parts into overflow so subject fills with session tests instead of raw budget!
-          if (cfg.videoOnly) {
-            for (let ex = 0; ex < 3; ex++) {
-              ovBySubj[job.subj].push({ topicId: null, title: `جلسه ${toFa(job.sessNum)} (تست تکمیلی)`, subject: job.subj, grade: 'ویدیو', type: 'test', testCount: cfg.partTests || 20, hours: 1, minDay: minTestDay, priority: 'gold' });
-            }
-          }
+        // Minimum 2 test parts per video session (clean title without "تکمیلی"!)
+        // Computational (فیزیک/ریاضی): Test 1 can be same day or vd+1, Test 2 on vd+1 or vd+2
+        // Conceptual (زیست/شیمی): Test 1 on vd+1, Test 2 on vd+2
+        const isComp = (job.subj === 'فیزیک' || job.subj === 'ریاضی');
+        const nextOi1 = Math.min(openDays.length - 1, chosenOi + 1);
+        const nextOi2 = Math.min(openDays.length - 1, chosenOi + 2);
+        const t1MinDay = isComp ? vd : openDays[nextOi1];
+        const t2MinDay = isComp ? openDays[nextOi1] : openDays[nextOi2];
+        const vidKey = `vid_${job.subj}_${job.sessNum}`;
+        testBySubj[job.subj].push({
+          topicId: null, uniqueKey: vidKey, videoSess: job.sessNum,
+          title: `جلسه ${toFa(job.sessNum)}`, subject: job.subj, grade: 'ویدیو',
+          type: 'test', testCount: job.vTests, hours: 1, minDay: t1MinDay, maxDay: 99, priority: 'gold'
+        });
+        testBySubj[job.subj].push({
+          topicId: null, uniqueKey: vidKey, videoSess: job.sessNum,
+          title: `جلسه ${toFa(job.sessNum)}`, subject: job.subj, grade: 'ویدیو',
+          type: 'test', testCount: cfg.partTests || job.vTests, hours: 1, minDay: t2MinDay, maxDay: 99, priority: 'gold'
+        });
+      });
+
+      // 1b) Queue PREVIOUS video session tests BEFORE the first video day of the week (e.g. Session 17 on Sat & Sun before Session 18 on Mon!)
+      SUBJECTS.forEach(subj => {
+        if (lockedSubjs[subj]) return;
+        const cfg = st.subjectCfg[subj];
+        if (!cfg || !cfg.videoOn) return;
+        const startSess = Math.max(1, Number(cfg.nextSession) || 1);
+        if (startSess <= 1) return;
+        const prevSess = startSess - 1;
+        const rec = getVideoSessState(st, subj, prevSess);
+        const needed = rec.status === 'green' ? 0 : Math.max(1, 2 - (Number(rec.tests) || 0));
+        const firstVid = firstVidDayBySubj[subj];
+        const maxBeforeDay = firstVid && firstVid.oi > 0 ? openDays[firstVid.oi - 1] : openDays[openDays.length - 1];
+        const prevKey = `vid_${subj}_${prevSess}`;
+        for (let k = 0; k < needed; k++) {
+          testBySubj[subj].unshift({
+            topicId: null, uniqueKey: prevKey, videoSess: prevSess,
+            title: `جلسه ${toFa(prevSess)}`, subject: subj, grade: 'ویدیو',
+            type: 'test', testCount: cfg.partTests || cfg.videoTests || 20, hours: 1,
+            minDay: openDays[Math.min(k, Math.max(0, (firstVid ? firstVid.oi - 1 : openDays.length - 1)))],
+            maxDay: maxBeforeDay, priority: 'gold', urgentPrevVid: true
+          });
         }
       });
 
-      // 2) Build Per-Subject Study & Test Queues (Skip raw budget for subjects where videoOn && videoOnly!)
+      // 2) Build Per-Subject Study & Test Queues
       SUBJECTS.forEach(subj => {
         if (lockedSubjs[subj]) return;
         const cfg = st.subjectCfg[subj];
         if (cfg.videoOn && cfg.videoOnly) {
-          // Ensure extra test parts of recent video sessions exist if needed to fill week
           const sNum = Math.max(1, Number(cfg.nextSession) || 1);
-          for (let k = 0; k < 4; k++) {
-            ovBySubj[subj].push({ topicId: null, title: `جلسه ${toFa(Math.max(1, sNum - (k % 2)))} (تست تثبیت)`, subject: subj, grade: 'ویدیو', type: 'test', testCount: cfg.partTests || 20, hours: 1, minDay: openDays[0], priority: 'gold' });
+          for (let k = 1; k <= 3; k++) {
+            const pSess = Math.max(1, sNum - k);
+            ovBySubj[subj].push({
+              topicId: null, uniqueKey: `vid_rev_${subj}_${pSess}`, videoSess: pSess,
+              title: `مرور جلسه ${toFa(pSess)}`, subject: subj, grade: 'ویدیو',
+              type: 'test', testCount: cfg.partTests || 20, hours: 1, minDay: openDays[0], priority: 'gold'
+            });
           }
           return;
         }
 
-        // A. Existing Yellow topics -> exact required test parts (customizable per topic!)
-        BUDGET.filter(b => b.subject === subj && st.mastery[b.id] === 'yellow')
+        // A. PRIORITY 1: Yellow topics ONLY from the CURRENT ACTIVE BLOCK/EXAM (not whole year!)
+        BUDGET.filter(b => b.subject === subj && activeScopeIds.has(b.id) && st.mastery[b.id] === 'yellow')
           .sort((a,b) => a.exam - b.exam || prioRank(a.priority) - prioRank(b.priority))
           .forEach(b => {
             const reqP = getRequiredTestParts(st, b);
             for (let k = 0; k < reqP; k++) {
-              testBySubj[subj].push({ topicId: b.id, title: b.title, subject: subj, grade: b.grade, type: b.isReview ? 'review' : 'test', testCount: cfg.partTests, hours: 1, minDay: openDays[0], priority: b.priority });
+              testBySubj[subj].push({
+                topicId: b.id, uniqueKey: b.id, title: b.title, subject: subj, grade: b.grade,
+                type: b.isReview ? 'review' : 'test', testCount: cfg.partTests, hours: 1,
+                minDay: openDays[Math.min(k, openDays.length - 1)], priority: b.priority, activeScope: true
+              });
             }
           });
 
-        // B. Target Exam Review topics -> NO study needed! Direct 2 test parts (or custom rule)
-        BUDGET.filter(b => b.subject === subj && b.exam === st.targetExam && b.isReview && (st.mastery[b.id] || 'white') === 'white')
+        // B. Review topics in Active Exam/Block (and upcoming exam if block_forward so Maze Exam 7 reviews are NOT skipped!)
+        const includeReviewExams = new Set([st.targetExam]);
+        if (fillMode === 'block_forward' && !hasRoadmap && st.skipUpcomingReviews !== true) {
+          includeReviewExams.add(st.targetExam + 1);
+        }
+        BUDGET.filter(b => b.subject === subj && b.isReview && (st.mastery[b.id] || 'white') === 'white' && (hasRoadmap ? activeScopeIds.has(b.id) : includeReviewExams.has(b.exam)))
+          .sort((a,b) => a.exam - b.exam)
           .forEach(b => {
             const reqP = getRequiredTestParts(st, b);
             for (let k = 0; k < reqP; k++) {
-              testBySubj[subj].push({ topicId: b.id, title: b.title, subject: subj, grade: b.grade, type: 'review', testCount: cfg.partTests, hours: 1, minDay: openDays[0], priority: b.priority });
+              testBySubj[subj].push({
+                topicId: b.id, uniqueKey: b.id, title: b.title, subject: subj, grade: b.grade,
+                type: 'review', testCount: cfg.partTests, hours: 1,
+                minDay: openDays[Math.min(k, openDays.length - 1)], priority: b.priority, activeScope: b.exam === st.targetExam
+              });
             }
           });
 
-        // C. White Study topics (Chronologically ordered, never jumping ahead!)
+        // C. White Study topics (Active block first; next block ONLY if fillMode === 'block_forward')
         const whites = BUDGET.filter(b => {
           if (b.subject !== subj || b.isReview) return false;
           if ((st.mastery[b.id] || 'white') !== 'white') return false;
@@ -3689,12 +3955,16 @@
           return true;
         });
 
-        if (st.roadmap && st.roadmap.active && st.roadmap.blocks.length) {
-          const bIdx = st.roadmap.activeBlockIdx || 0;
-          const curIds = new Set((st.roadmap.blocks[bIdx] || {}).topicIds || []);
-          const nextIds = new Set((st.roadmap.blocks[bIdx + 1] || {}).topicIds || []);
-          whites.filter(b => curIds.has(b.id)).forEach(b => studyBySubj[subj].push(b));
-          if (st.catchUp !== false) whites.filter(b => nextIds.has(b.id)).forEach(b => studyBySubj[subj].push(b));
+        if (hasRoadmap) {
+          const curIds = new Set((st.roadmap.blocks[activeBlockIdx] || {}).topicIds || []);
+          const nextIds = new Set((st.roadmap.blocks[activeBlockIdx + 1] || {}).topicIds || []);
+          const curBase = whites.filter(b => curIds.has(b.id) && b.grade !== 'دوازدهم');
+          const cur12   = whites.filter(b => curIds.has(b.id) && b.grade === 'دوازدهم');
+          for (let i = 0; i < Math.max(curBase.length, cur12.length); i++) {
+            if (curBase[i]) studyBySubj[subj].push(curBase[i]);
+            if (cur12[i])   studyBySubj[subj].push(cur12[i]);
+          }
+          if (fillMode === 'block_forward') whites.filter(b => nextIds.has(b.id)).forEach(b => studyBySubj[subj].push(b));
         } else {
           const curBase = whites.filter(b => b.exam === st.targetExam && b.grade !== 'دوازدهم');
           const cur12   = whites.filter(b => b.exam === st.targetExam && b.grade === 'دوازدهم');
@@ -3703,59 +3973,84 @@
             if (curBase[i]) studyBySubj[subj].push(curBase[i]);
             if (cur12[i])   studyBySubj[subj].push(cur12[i]);
           }
-          if (st.catchUp !== false) nextEx.slice(0, 10).forEach(b => studyBySubj[subj].push(b));
+          if (fillMode === 'block_forward') nextEx.slice(0, 10).forEach(b => studyBySubj[subj].push(b));
         }
 
-        // D. Overflow consolidation tests
-        BUDGET.filter(b => b.subject === subj && !b.isReview && (b.exam === st.targetExam || st.mastery[b.id] === 'green' || b.priority === 'gold'))
-          .slice(0, 15)
-          .forEach(b => {
-            ovBySubj[subj].push({ topicId: b.id, title: b.title + ' (تثبیت)', subject: subj, grade: b.grade, type: 'test', testCount: cfg.partTests, hours: 1, minDay: openDays[0], priority: b.priority });
-          });
+        // D. Overflow / Backward Review Queue (used for spare time in block_review or final fallback)
+        if (fillMode !== 'block_only') {
+          BUDGET.filter(b => b.subject === subj && !b.isReview && (st.mastery[b.id] === 'green' || st.mastery[b.id] === 'yellow' || b.exam <= st.targetExam))
+            .sort((a,b) => prioRank(a.priority) - prioRank(b.priority))
+            .slice(0, 15)
+            .forEach(b => {
+              ovBySubj[subj].push({
+                topicId: b.id, uniqueKey: 'ov_' + b.id, title: b.title + ' (مرور تستی)',
+                subject: subj, grade: b.grade, type: 'test', testCount: cfg.partTests, hours: 1, minDay: openDays[0], priority: b.priority
+              });
+            });
+        }
       });
 
-      // Track consecutive studies, last consecutive grade, AND 3-tests-per-2-studies gate per subject!
+      // Track natural pacing per subject (prefer 1 study -> its tests -> next study; never duplicate same topic test in one day!)
       const consecStudyBySubj = { 'زیست':0, 'فیزیک':0, 'شیمی':0, 'ریاضی':0 };
       const lastConsecGradeBySubj = { 'زیست':null, 'فیزیک':null, 'شیمی':null, 'ریاضی':null };
-      const batchStudyIds = { 'زیست':new Set(), 'فیزیک':new Set(), 'شیمی':new Set(), 'ریاضی':new Set() };
-      const batchTestCount = { 'زیست':0, 'فیزیک':0, 'شیمی':0, 'ریاضی':0 };
+      const pendingTestsFromStudies = { 'زیست':0, 'فیزیک':0, 'شیمی':0, 'ریاضی':0 };
       const activeUnlockedSubjs = SUBJECTS.filter(sj => !lockedSubjs[sj]);
 
-      const isSubjStudyGated = (subj) => {
-        if (batchStudyIds[subj].size < 2) return false;
-        if (batchTestCount[subj] >= 3) return false;
-        // Gate remains active as long as there are still tests queued for these studied topics
-        return testBySubj[subj].some(t => t.topicId && batchStudyIds[subj].has(t.topicId));
-      };
-
-      // 3) Forward-Only Day-by-Day Balanced Allocation
+      // 3) Forward-Only Day-by-Day Natural Balanced Allocation
       for (let oi = 0; oi < openDays.length; oi++) {
         const d = openDays[oi];
         const cap = (st.dayCaps[d] !== undefined && st.dayCaps[d] !== null ? Number(st.dayCaps[d]) : st.defaultHours);
         const usedStudySubjGrade = new Set();
-        const usedTopicToday = new Set();
+        const usedKeyToday = new Set(); // Prevents 2 tests (or study+test duplicate) of SAME topic/video session on SAME day!
         const dayHoursBySubj = { 'زیست':0, 'فیزیک':0, 'شیمی':0, 'ریاضی':0 };
-        (st.weekPlan[d] || []).forEach(p => { if (dayHoursBySubj[p.subject] !== undefined) dayHoursBySubj[p.subject] += (p.hours || 1); });
+        (st.weekPlan[d] || []).forEach(p => {
+          if (dayHoursBySubj[p.subject] !== undefined) dayHoursBySubj[p.subject] += (p.hours || 1);
+          if (p.topicId) usedKeyToday.add(p.topicId);
+        });
 
         let dayStudyCnt = 0;
         let dayTestCnt = (st.weekPlan[d] || []).filter(p => p.type === 'test' || p.type === 'review').length;
-        const studyTarget = phase === 1 ? Math.max(2, Math.round(cap * 0.52)) : Math.max(1, Math.round(cap * 0.30));
+        const studyTarget = phase === 1 ? Math.max(1, Math.round(cap * 0.42)) : Math.max(1, Math.round(cap * 0.25));
 
         const orderedSubjects = () => activeUnlockedSubjs.slice().sort((a, b) => (weekHoursBySubj[a] - weekHoursBySubj[b]) || (dayHoursBySubj[a] - dayHoursBySubj[b]));
 
-        const pickStudy = (strict) => {
+        // Priority Test Picker: urgent previous-video tests -> active-block yellow tests -> ready tests from studies (NO duplicate topic in same day!)
+        const pickTest = (allowSameDayDup = false) => {
+          // Pass 0: urgent previous video tests that must land before upcoming video day
           for (const subj of orderedSubjects()) {
-            // HARD RULE 1: Never more than 2 consecutive studies in a subject without an intervening test!
+            const arr = testBySubj[subj];
+            const idx = arr.findIndex(t => t.urgentPrevVid && d >= (t.minDay || 0) && d <= (t.maxDay ?? 99) && (allowSameDayDup || !usedKeyToday.has(t.uniqueKey || t.topicId)));
+            if (idx !== -1) {
+              const [t] = arr.splice(idx, 1);
+              if (t.uniqueKey || t.topicId) usedKeyToday.add(t.uniqueKey || t.topicId);
+              return { uid: `ts_${d}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`, ...t };
+            }
+          }
+          // Pass 1: active-scope yellow & queued tests, strictly no duplicate topic on same day
+          for (const subj of orderedSubjects()) {
+            const arr = testBySubj[subj];
+            let idx = arr.findIndex(t => d >= (t.minDay || 0) && (allowSameDayDup || !usedKeyToday.has(t.uniqueKey || t.topicId)));
+            if (idx !== -1) {
+              const [t] = arr.splice(idx, 1);
+              if (t.uniqueKey || t.topicId) usedKeyToday.add(t.uniqueKey || t.topicId);
+              return { uid: `ts_${d}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`, ...t };
+            }
+          }
+          return null;
+        };
+
+        // Natural Study Picker: prefers single study (consec === 0), only allows 2nd consecutive study if different grade & needed
+        const pickStudy = (preferSingle, allowSameGradeFallback = false) => {
+          for (const subj of orderedSubjects()) {
+            if (preferSingle && consecStudyBySubj[subj] >= 1) continue;
             if (consecStudyBySubj[subj] >= 2) continue;
-            // HARD RULE 2: After 2 studies in a subject, block 3rd study until >= 3 tests from those 2 topics are placed!
-            if (isSubjStudyGated(subj)) continue;
+            // Don't pile up studies if this subject already has >= 3 unplaced tests waiting!
+            if (preferSingle && pendingTestsFromStudies[subj] >= 3) continue;
             const arr = studyBySubj[subj];
             const idx = arr.findIndex(b => {
-              if (usedTopicToday.has(b.id)) return false;
-              if (strict) {
-                // No two studies of same subject & grade on the same day
+              if (usedKeyToday.has(b.id)) return false;
+              if (!allowSameGradeFallback) {
                 if (usedStudySubjGrade.has(b.subject + '|' + b.grade)) return false;
-                // HARD PREFERENCE: Never two consecutive studies of the same grade/track (e.g. two ریاضی or two فیزیک دهم) unless forced!
                 if (consecStudyBySubj[subj] >= 1 && lastConsecGradeBySubj[subj] === b.grade) return false;
               }
               return true;
@@ -3764,35 +4059,24 @@
               const [b] = arr.splice(idx, 1);
               const cfg = st.subjectCfg[subj];
               usedStudySubjGrade.add(b.subject + '|' + b.grade);
-              usedTopicToday.add(b.id);
+              usedKeyToday.add(b.id);
               const isMemo = (subj === 'زیست' || subj === 'شیمی');
-              const nextOpenDay = oi + 1 < openDays.length ? openDays[oi + 1] : d + 1;
-              const unlockDay = isMemo ? nextOpenDay : d;
+              const d1 = openDays[Math.min(openDays.length - 1, oi + 1)];
+              const d2 = openDays[Math.min(openDays.length - 1, oi + 2)];
               const reqP = getRequiredTestParts(st, b);
+              // Spread tests across consecutive days (tomorrow & day-after-tomorrow) so they NEVER duplicate on the same day!
               for (let k = 0; k < reqP; k++) {
-                testBySubj[subj].push({ topicId: b.id, title: b.title, subject: subj, grade: b.grade, type: 'test', testCount: cfg.partTests, hours: 1, minDay: k === 0 ? unlockDay : nextOpenDay, priority: b.priority });
+                const targetMinDay = isMemo
+                  ? openDays[Math.min(openDays.length - 1, oi + 1 + k)]
+                  : (k === 0 ? d1 : openDays[Math.min(openDays.length - 1, oi + 1 + k)]);
+                testBySubj[subj].push({
+                  topicId: b.id, uniqueKey: b.id, title: b.title, subject: subj, grade: b.grade,
+                  type: 'test', testCount: cfg.partTests, hours: 1,
+                  minDay: targetMinDay !== undefined ? targetMinDay : d, priority: b.priority, fromWeekStudy: true
+                });
+                pendingTestsFromStudies[subj]++;
               }
               return { uid: `st_${d}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`, topicId: b.id, title: b.title, subject: subj, grade: b.grade, type: 'study', testCount: cfg.studyTests, hours: 1 };
-            }
-          }
-          return null;
-        };
-
-        const pickTest = () => {
-          for (const subj of orderedSubjects()) {
-            const arr = testBySubj[subj];
-            // Prioritize tests belonging to open studied batch so 3-test gate clears smoothly!
-            let idx = -1;
-            if (batchStudyIds[subj].size > 0 && batchTestCount[subj] < 3) {
-              idx = arr.findIndex(t => d >= (t.minDay || 0) && t.topicId && batchStudyIds[subj].has(t.topicId) && !usedTopicToday.has(t.topicId));
-              if (idx === -1) idx = arr.findIndex(t => d >= (t.minDay || 0) && t.topicId && batchStudyIds[subj].has(t.topicId));
-            }
-            if (idx === -1) idx = arr.findIndex(t => d >= (t.minDay || 0) && (!t.topicId || !usedTopicToday.has(t.topicId)));
-            if (idx === -1) idx = arr.findIndex(t => d >= (t.minDay || 0));
-            if (idx !== -1) {
-              const [t] = arr.splice(idx, 1);
-              if (t.topicId) usedTopicToday.add(t.topicId);
-              return { uid: `ts_${d}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`, ...t };
             }
           }
           return null;
@@ -3801,9 +4085,10 @@
         const pickOverflowTest = () => {
           for (const subj of orderedSubjects()) {
             const arr = ovBySubj[subj];
-            const idx = arr.findIndex(t => d >= (t.minDay || 0));
+            const idx = arr.findIndex(t => d >= (t.minDay || 0) && !usedKeyToday.has(t.uniqueKey || t.topicId));
             if (idx !== -1) {
               const [ov] = arr.splice(idx, 1);
+              if (ov.uniqueKey || ov.topicId) usedKeyToday.add(ov.uniqueKey || ov.topicId);
               return { uid: `ov_${d}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`, ...ov };
             }
           }
@@ -3813,13 +4098,14 @@
         let safety = 0;
         while (getDayHours(st, d) < cap && safety < 40) {
           safety++;
-          const wantStudy = (dayStudyCnt < studyTarget) && (dayStudyCnt <= dayTestCnt + (phase === 1 ? 1 : 0));
+          const wantStudy = (dayStudyCnt < studyTarget) && (dayStudyCnt <= dayTestCnt);
           let chosen = null;
           if (wantStudy) {
-            // Only fall back to same-grade consecutive study (pickStudy(false)) if truly forced!
-            chosen = pickStudy(true) || pickTest() || pickOverflowTest() || pickStudy(false);
+            // Natural priority: 1) Single-study pacing -> 2) Ready tests (no same-day dup) -> 3) Second diff-grade study -> 4) Backward review / overflow -> 5) Last resort fallback
+            chosen = pickStudy(true, false) || pickTest(false) || pickStudy(false, false) || (fillMode !== 'block_only' ? pickOverflowTest() : null) || pickTest(true) || pickStudy(false, true);
           } else {
-            chosen = pickTest() || pickStudy(true) || pickOverflowTest() || pickStudy(false);
+            // Test-first priority: 1) Ready tests (no same-day dup) -> 2) Single study -> 3) Backward review / overflow -> 4) Second diff-grade study -> 5) Last resort fallback
+            chosen = pickTest(false) || pickStudy(true, false) || (fillMode !== 'block_only' ? pickOverflowTest() : null) || pickStudy(false, false) || pickTest(true) || pickStudy(false, true);
           }
           if (!chosen) break;
           st.weekPlan[d].push(chosen);
@@ -3829,18 +4115,11 @@
             dayStudyCnt++;
             consecStudyBySubj[chosen.subject]++;
             lastConsecGradeBySubj[chosen.subject] = chosen.grade;
-            if (chosen.topicId) batchStudyIds[chosen.subject].add(chosen.topicId);
           } else {
             dayTestCnt++;
             consecStudyBySubj[chosen.subject] = 0;
             lastConsecGradeBySubj[chosen.subject] = null;
-            if (chosen.topicId && batchStudyIds[chosen.subject].has(chosen.topicId)) {
-              batchTestCount[chosen.subject]++;
-              if (batchTestCount[chosen.subject] >= 3) {
-                batchStudyIds[chosen.subject].clear();
-                batchTestCount[chosen.subject] = 0;
-              }
-            }
+            if (chosen.fromWeekStudy && pendingTestsFromStudies[chosen.subject] > 0) pendingTestsFromStudies[chosen.subject]--;
           }
         }
       }
@@ -3852,7 +4131,7 @@
       chDays.filter((v, i, a) => v !== undefined && a.indexOf(v) === i).forEach((dayIdx, i) => { if (pool[i]) st.challenges[dayIdx] = pool[i]; });
 
       saveState(); renderMatrix(); renderStudentStats();
-      toast('چیدمان هوشمند متعادل (با رعایت روز کلاس، ۳ تست به ازای ۲ مطالعه و عدم توالی هم‌پایه) انجام شد');
+      toast('چیدمان هوشمند طبیعی (تکمیل بازه فعال، بدون تکرار تست در یک روز و ردیابی ویدیوها) انجام شد');
     }
 
     function clearWeekPlan() { const st = getSt(); st.weekPlan = [[],[],[],[],[],[],[]]; st.challenges = ['','','','','','','']; saveState(); renderMatrix(); toast('جدول هفته پاک شد'); }
@@ -3882,10 +4161,15 @@
       document.getElementById('genWeekGrid').innerHTML = sDays.map((dayObj, colIdx) => {
         const cap = Number(st.genDayCaps[colIdx] !== undefined ? st.genDayCaps[colIdx] : 1);
         const items = getGenDayItems(st, colIdx);
+        const isEx = !!st.examDays[colIdx];
         return `
-          <div class="subtle-box p-2.5 space-y-2 flex flex-col" style="border-right:3px solid ${cap === 0 ? '#94A3B8' : '#0D9488'};opacity:${cap === 0 ? '0.6' : '1'}">
+          <div ondragover="onGenDragOver(event)" ondragleave="onGenDragLeave(event)" ondrop="onGenDrop(event,${colIdx})" class="gen-drop-zone subtle-box p-2.5 space-y-2 flex flex-col" style="border-right:3px solid ${cap === 0 ? '#94A3B8' : '#0D9488'};opacity:${cap === 0 && !items.length ? '0.62' : '1'}">
             <div class="flex items-center justify-between text-xs pb-1 border-b" style="border-color:var(--border-soft)">
-              <div><strong style="color:var(--brand-deep)">${dayObj.name}</strong> <span class="text-[10px]" style="color:var(--text-muted)">${jDates[colIdx] || ''}</span></div>
+              <div>
+                <strong style="color:var(--brand-deep)">${dayObj.name}</strong>
+                <span class="text-[10px]" style="color:var(--text-muted)">${jDates[colIdx] || ''}</span>
+                ${isEx ? '<span class="mr-1 px-1 py-0.5 rounded text-[9px] font-bold text-white" style="background:#315A74">آزمون</span>' : ''}
+              </div>
               <select onchange="updateGenDayCap(${colIdx}, this.value)" class="text-[10px] font-bold px-1 py-0.5 rounded bg-transparent border" style="border-color:var(--border-soft)">
                 <option value="0" ${cap===0?'selected':''}>۰س</option>
                 <option value="1" ${cap===1?'selected':''}>۱س</option>
@@ -3893,13 +4177,14 @@
                 <option value="3" ${cap===3?'selected':''}>۳س</option>
               </select>
             </div>
-            <div class="space-y-1.5 flex-1">
+            <div class="space-y-1.5 flex-1 min-h-[60px]">
               ${items.map((it, ii) => `
-                <div class="p-1.5 rounded-lg border text-[11px] flex items-start gap-1" style="background:var(--bg-card-solid);border-color:var(--border-soft)">
+                <div draggable="true" ondragstart="onGenDragStart(event,${colIdx},${ii})" title="برای جابه‌جایی بین روزها بکشید" class="p-1.5 rounded-lg border text-[11px] flex items-start gap-1 cursor-grab active:cursor-grabbing" style="background:var(--bg-card-solid);border-color:var(--border-soft)">
+                  <span class="text-[10px] opacity-40 select-none pt-0.5">⋮⋮</span>
                   <textarea rows="2" oninput="editGenItemTitle(${colIdx},${ii},this.value)" class="flex-1 bg-transparent text-[11px] font-semibold leading-4 resize-none focus:outline-none">${it.title}</textarea>
                   <button type="button" onclick="removeGenItem(${colIdx},${ii})" class="text-[10px] opacity-45 hover:opacity-100">✕</button>
                 </div>`).join('')}
-              ${cap > 0 ? `<button type="button" onclick="addBlankGenItem(${colIdx})" class="w-full py-0.5 rounded-lg text-[10px] opacity-55 hover:opacity-100" style="color:var(--brand-deep)">+ پارت عمومی</button>` : '<div class="text-[10px] text-center py-2" style="color:var(--text-muted)">بدون عمومی</div>'}
+              ${cap > 0 ? `<button type="button" onclick="addBlankGenItem(${colIdx})" class="w-full py-0.5 rounded-lg text-[10px] opacity-55 hover:opacity-100" style="color:var(--brand-deep)">+ پارت عمومی</button>` : '<div class="text-[10px] text-center py-2" style="color:var(--text-muted)">بدون عمومی (قابل تغییر به ۱ یا ۲س)</div>'}
             </div>
           </div>`;
       }).join('');
@@ -3909,8 +4194,22 @@
     // --- Tracker ---
     function setTrackerSubject(subj) {
       state.trackerSubject = subj;
-      [...SUBJECTS, 'عمومی'].forEach(s => { const b = document.getElementById('tsubj-' + s); if (b) { b.style.background = s === subj ? '#4E80A8' : 'var(--bg-subtle)'; b.style.color = s === subj ? '#FFFFFF' : 'var(--text-muted)'; } });
+      [...SUBJECTS, 'عمومی', 'ویدیو'].forEach(s => { const b = document.getElementById('tsubj-' + s); if (b) { b.style.background = s === subj ? '#4E80A8' : 'var(--bg-subtle)'; b.style.color = s === subj ? '#FFFFFF' : 'var(--text-muted)'; } });
       renderTracker();
+    }
+    function cycleVideoSessionStatus(subj, sessNum) {
+      const st = getSt();
+      ensureVideoProgress(st);
+      const cur = st.videoProgress[subj][sessNum] || { tests: 0, status: 'white' };
+      const mode = state.paintMode || 'cycle';
+      let nextStatus = cur.status;
+      if (mode !== 'cycle') nextStatus = mode;
+      else nextStatus = cur.status === 'white' ? 'yellow' : cur.status === 'yellow' ? 'green' : 'white';
+      st.videoProgress[subj][sessNum] = {
+        status: nextStatus,
+        tests: nextStatus === 'green' ? 2 : nextStatus === 'yellow' ? Math.max(1, cur.tests || 0) : 0
+      };
+      saveState(); renderTracker();
     }
     function cycleGeneralMastery(gid, forceMode) {
       const st = getSt();
@@ -3932,11 +4231,54 @@
     function markSubjectExam(subj, exNum, status) { const st = getSt(); if (!st.committedMastery) st.committedMastery = { ...st.mastery }; BUDGET.filter(b => b.subject === subj && b.exam === exNum).forEach(b => { st.mastery[b.id] = status; st.committedMastery[b.id] = status; }); saveState(); renderStudentStats(); renderTracker(); }
     function renderTracker() {
       const st = getSt(), subj = state.trackerSubject, prioF = document.getElementById('trackerPrioFilter').value;
+      if (subj === 'ویدیو') {
+        ensureVideoProgress(st);
+        const allVidSubjs = [
+          ...SUBJECTS.map(s => ({ key: s, label: SUBJ_FULL[s], cfg: st.subjectCfg[s], isGen: false })),
+          ...['ادبیات','دینی','عربی','زبان'].map(s => ({ key: s, label: s + ' (عمومی)', cfg: (st.genSubjectCfg || {})[s], isGen: true }))
+        ];
+        const activeVidSubjs = allVidSubjs.filter(x => x.cfg && x.cfg.videoOn);
+        if (!activeVidSubjs.length) {
+          document.getElementById('trackerContainer').innerHTML = `<div class="card p-6 text-center text-xs" style="color:var(--text-muted)">هیچ درسی در پرونده دانش‌آموز روی حالت ویدیو فعال نیست. از تب «پرونده» تیک ویدیوی درس مورد نظر را بزنید.</div>`;
+          return;
+        }
+        document.getElementById('trackerContainer').innerHTML = activeVidSubjs.map(vs => {
+          const maxSess = Math.max(20, (Number(vs.cfg.nextSession) || 1) + 6);
+          const sessNums = Array.from({length: maxSess}, (_, i) => i + 1);
+          const doneCnt = sessNums.filter(n => getVideoSessState(st, vs.key, n).status === 'green').length;
+          return `
+            <div class="card p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg" style="background:var(--brand-soft);color:var(--brand-deep)">🎬 ${vs.label}</span>
+                  <span class="text-[11px]" style="color:var(--text-muted)">جلسه بعدی: <strong>${toFa(vs.cfg.nextSession || 1)}</strong> · ${toFa(doneCnt)} جلسه سبز (۲ تست کامل)</span>
+                </div>
+                <span class="text-[10px]" style="color:var(--text-muted)">کلیک روی هر جلسه = تغییر رنگ (سفید ← زرد ← سبز)</span>
+              </div>
+              <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-8 gap-1.5">
+                ${sessNums.map(n => {
+                  const rec = getVideoSessState(st, vs.key, n);
+                  const stCls = rec.status === 'green' ? 'st-green' : rec.status === 'yellow' ? 'st-yellow' : 'st-white';
+                  const subLbl = rec.status === 'green' ? '۲/۲ ✓' : rec.status === 'yellow' ? `${toFa(rec.tests || 0)}/۲` : 'ندیده';
+                  return `<button type="button" onclick="cycleVideoSessionStatus('${vs.key}',${n})" class="p-2 rounded-xl border text-center transition ${stCls}">
+                    <div class="text-xs font-extrabold">جلسه ${toFa(n)}</div>
+                    <div class="text-[9.5px] opacity-75 mt-0.5">${subLbl}</div>
+                  </button>`;
+                }).join('')}
+              </div>
+            </div>`;
+        }).join('');
+        return;
+      }
       if (subj === 'عمومی') {
         if (!st.generalMastery) st.generalMastery = {};
         const gSubjs = ['ادبیات','دینی','عربی','زبان'];
+        const hasRmBlk = trackerBlockOnly && st.roadmap && st.roadmap.active && st.roadmap.blocks.length;
+        const blkGenIds = hasRmBlk ? new Set(((st.roadmap.blocks[st.roadmap.activeBlockIdx || 0] || {}).genIds) || []) : null;
         document.getElementById('trackerContainer').innerHTML = gSubjs.map(gs => {
-          const items = GENERAL_STEPS.filter(x => x.subj === gs);
+          let items = GENERAL_STEPS.filter(x => x.subj === gs);
+          if (blkGenIds && blkGenIds.size) items = items.filter(x => blkGenIds.has(x.id));
+          if (!items.length && blkGenIds) return '';
           const done = items.filter(x => st.generalMastery[x.id] === 'green').length;
           return `
             <div class="card p-3.5 space-y-2.5">
@@ -4059,6 +4401,7 @@
         <div class="subtle-box p-2.5 text-xs flex justify-between gap-2"><div><div class="text-[10px]" style="color:var(--text-muted)">${n.date}</div><div>${n.text}</div></div><button type="button" onclick="deleteSessionNote(${idx})" class="text-[10px] opacity-50 hover:opacity-100">✕</button></div>`).join('') || `<div class="text-xs text-center py-3" style="color:var(--text-muted)">یادداشتی ثبت نشده است</div>`;
 
       renderGenVideoCfgTable();
+      renderCrmArchive();
       renderCrmReminders();
       renderCrmExamRoadmap();
       refreshVideoWarnBox(st, 'crmVideoWarnBox');
@@ -4290,7 +4633,13 @@
           tableRows += `
             <tr>
               <td style="background:#EDF7F6;border:1px solid #CBD5E1;border-right:4px solid #0D9488;padding:6px;font-weight:800;font-size:10.5px;color:#0F5E57;text-align:center">عمومی<br/><span style="font-size:8.5px;font-weight:500">۲۰ تا ۲۱</span></td>
-              ${sDays.map(dayObj => `<td style="border:1px solid #CBD5E1;padding:5px;background:#FFFFFF;font-size:9.5px;line-height:1.45;vertical-align:top">${getGenDayItems(st, dayObj.colIdx).length ? getGenDayItems(st, dayObj.colIdx).map(x => '• ' + x.title).join('<br/>') : (st.genDayCaps && st.genDayCaps[dayObj.colIdx] === 0 ? '—' : wk.days[dayObj.weekdayIdx])}</td>`).join('')}
+              ${sDays.map(dayObj => {
+                const items = getGenDayItems(st, dayObj.colIdx);
+                const cap = (st.genDayCaps && st.genDayCaps[dayObj.colIdx] !== undefined) ? Number(st.genDayCaps[dayObj.colIdx]) : 1;
+                const isEx = !!st.examDays[dayObj.colIdx];
+                const txt = items.length ? items.map(x => '• ' + x.title).join('<br/>') : ((isEx || cap === 0) ? '—' : wk.days[dayObj.weekdayIdx]);
+                return `<td style="border:1px solid #CBD5E1;padding:5px;background:#FFFFFF;font-size:9.5px;line-height:1.45;vertical-align:top">${txt}</td>`;
+              }).join('')}
             </tr>
             <tr>
               <td style="background:#F8F5F0;border:1px solid #CBD5E1;border-right:4px solid #0D9488;padding:5px;font-weight:800;font-size:9.5px;color:#315A74;text-align:center">لغات شبانه</td>
@@ -4349,7 +4698,7 @@
                 if (mode === 'both' || mode === 'gen') {
                   const gItems = getGenDayItems(st, d);
                   const gCap = (st.genDayCaps && st.genDayCaps[d] !== undefined) ? Number(st.genDayCaps[d]) : 1;
-                  wkHours += gItems.length ? gItems.length : gCap;
+                  wkHours += gItems.length ? gItems.length : (st.examDays[d] ? 0 : gCap);
                 }
               });
               return `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:#EBE7DA;border:1px solid #CBD5E1;border-radius:9px;padding:6px 12px;font-size:10px;color:#315A74">
@@ -4364,6 +4713,7 @@
             </div>
           </div>
         </div>`;
+      autoArchiveCurrentPlan(st, 'PDF');
       setTimeout(() => window.print(), 180);
     }
 
@@ -4399,7 +4749,7 @@
         specRows.push([SUBJ_FULL[subj], ...sDays.map((_, d) => (st.weekPlan[d] || []).filter(p => p.subject === subj).map(formatPartText).join('\n'))]);
       });
       const wk = GENERAL_26W[(st.genWeek || 1) - 1] || GENERAL_26W[0];
-      specRows.push(['عمومی (۲۰ تا ۲۱)', ...sDays.map((dayObj, i) => getGenDayItems(st, i).length ? getGenDayItems(st, i).map(x => x.title).join('\n') : (st.genDayCaps && st.genDayCaps[i] === 0 ? '' : wk.days[dayObj.weekdayIdx]))]);
+      specRows.push(['عمومی', ...sDays.map((dayObj, i) => getGenDayItems(st, i).length ? getGenDayItems(st, i).map(x => x.title).join('\n') : ((st.examDays[i] || (st.genDayCaps && st.genDayCaps[i] === 0)) ? '' : wk.days[dayObj.weekdayIdx]))]);
       specRows.push(['لغات شبانه', wk.vocab]);
       specRows.push(['روتین مطالعه', ...sDays.map((_, d) => (st.routines[d]||[]).map(r => r.text).join('\n'))]);
       specRows.push(['چالش کوچک', ...sDays.map((_, d) => st.challenges[d] || '')]);
@@ -4408,8 +4758,9 @@
       const ws1 = XLSX.utils.aoa_to_sheet(specRows);
       ws1['!cols'] = [{ wch: 16 }, ...sDays.map(() => ({ wch: 28 }))];
       XLSX.utils.book_append_sheet(wb, ws1, 'برنامه کامل');
+      autoArchiveCurrentPlan(st, 'Excel');
       XLSX.writeFile(wb, `برنامه_${st.name}_نئولرن.xlsx`);
-      toast('فایل اکسل درس‌به‌درس دانلود شد');
+      toast('فایل اکسل دانلود شد و نسخه آن در آرشیو ذخیره گردید');
     }
 
     function downloadBackupJson() {
@@ -4659,8 +5010,13 @@
       document.getElementById('weekDateRangeBtn').textContent = `${jD[0]} تا ${jD[jD.length - 1]}${jD.length < 7 ? ' (' + toFa(jD.length) + ' روز)' : ''}`;
       populatePlannerTargetDropdown();
       renderPlannerAdvisorBanner();
+      renderPlannerReminders();
+      renderReviewExamBanner();
       document.getElementById('lateStarterToggle').checked = !!st.lateStarter;
-      document.getElementById('catchUpToggle').checked = st.catchUp !== false;
+      const fm = st.fillMode || (st.catchUp === false ? 'block_only' : 'block_forward');
+      const fmEl = document.getElementById('fillModeSelect');
+      if (fmEl) fmEl.value = fm;
+      document.getElementById('catchUpToggle').checked = fm === 'block_forward';
       document.getElementById('advisorNoteInput').value = st.advisorNote || '';
       document.getElementById('commitmentInput').value = st.commitment || '';
       document.getElementById('topicPoolCard').classList.toggle('hidden', !state.poolOpen);
@@ -4776,14 +5132,21 @@
         else reqHours += 3;
       });
 
-      // Available specialized hours until End Date with 0.85 realistic safety factor
+      // Available specialized hours until End Date using student's REAL per-weekday schedule (or defaultHours) * 0.85 safety factor
       const videoHrsWk = SUBJECTS.reduce((acc, sj) => {
         const c = st.subjectCfg[sj];
         return acc + (c && c.videoOn ? (Number(c.videoHours)||3) * (Number(c.videosPerWeek)||1) : 0);
       }, 0);
-      const genHrsWk = st.roadmap.includeGen ? 6 : 0;
-      const rawSpecWk = Math.max(8, (st.defaultHours * 6) - videoHrsWk - genHrsWk);
-      const availHours = Math.round(weeks * rawSpecWk * 0.85 * (st.roadmap.speed || 1));
+      let weeklySpecTotal;
+      if (Array.isArray(st.weekdaySpecCaps) && st.weekdaySpecCaps.length === 7) {
+        // Subtract ~1 exam/rest day fraction (6/7) if all 7 days are full, or use true 6.5-day sum
+        const sum7 = st.weekdaySpecCaps.reduce((a, b) => a + (Number(b) || 0), 0);
+        weeklySpecTotal = Math.max(8, Math.round(sum7 * (6 / 7)) - videoHrsWk);
+      } else {
+        const genHrsWk = st.roadmap.includeGen ? 6 : 0;
+        weeklySpecTotal = Math.max(8, (st.defaultHours * 6) - videoHrsWk - genHrsWk);
+      }
+      const availHours = Math.round(weeks * weeklySpecTotal * 0.85 * (st.roadmap.speed || 1));
 
       return { startDt, endDt, weeks, reqHours, availHours, diff: availHours - reqHours, count: (st.roadmap.selectedIds || []).length };
     }
@@ -4820,11 +5183,15 @@
       let bIdx = 1;
       while (cur < f.endDt && bIdx <= 14) {
         let nextEnd = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 13);
-        // Snap first block end near Friday if within 3 days
+        // Always align Block 1 end to the nearest Friday (wd === 6) so every 2-week block ends cleanly on Friday!
         if (bIdx === 1) {
-          const wd = (nextEnd.getDay() + 1) % 7; // 6=Fri
-          const deltaFri = 6 - wd;
-          if (deltaFri > 0 && deltaFri <= 3) nextEnd = new Date(nextEnd.getFullYear(), nextEnd.getMonth(), nextEnd.getDate() + deltaFri);
+          const wd = (nextEnd.getDay() + 1) % 7; // 0=Sat ... 6=Fri
+          if (wd !== 6) {
+            const forwardFri = 6 - wd;
+            const backwardFri = -(wd + 1);
+            const deltaFri = forwardFri <= 3 ? forwardFri : backwardFri;
+            nextEnd = new Date(nextEnd.getFullYear(), nextEnd.getMonth(), nextEnd.getDate() + deltaFri);
+          }
         }
         if (nextEnd > f.endDt) nextEnd = new Date(f.endDt);
         const sJp = getJalaliParts(cur), eJp = getJalaliParts(nextEnd);
@@ -4851,13 +5218,14 @@
         });
       });
 
-      // Pace ONLY remaining (non-green) General Subjects across the blocks!
+      // Pace ONLY remaining (non-green) General Subjects across the blocks & store genIds for 'همین بازه'!
       if (st.roadmap.includeGen) {
         if (!st.generalMastery) st.generalMastery = {};
         const remainingGen = GENERAL_STEPS.filter(g => st.generalMastery[g.id] !== 'green');
         const perBlk = Math.max(1, Math.ceil(remainingGen.length / blocks.length));
         blocks.forEach((blk, i) => {
           const slice = remainingGen.slice(i * perBlk, (i + 1) * perBlk);
+          blk.genIds = slice.map(g => g.id);
           blk.genSummary = slice.length ? slice.map(g => g.title.split('(')[0].trim()).join(' · ') : 'مرور جامع و نمونه‌سوال نهایی عمومی';
         });
       }
@@ -4930,6 +5298,29 @@
       toast(st.roadmap.active ? 'بودجه‌بندی اختصاصی فعال شد! از این پس برنامه‌ریز بر اساس آن جلو می‌رود.' : 'برنامه‌ریز به بودجه‌بندی ثابت ماز برگشت.');
     }
 
+    let rmViewMode = '3d';
+    function setRoadmapViewMode(mode) {
+      rmViewMode = mode;
+      renderRmBlocksTable();
+    }
+    function selectRoadmapBlockFrom3d(bi) {
+      const st = getSt();
+      if (!st.roadmap) return;
+      st.roadmap.activeBlockIdx = bi;
+      saveState();
+      populatePlannerTargetDropdown();
+      renderPlannerAdvisorBanner();
+      renderRmBlocksTable();
+      toast(`بازه ${toFa(bi + 1)} به عنوان بازه فعال انتخاب شد`);
+    }
+
+    function computeBlockProgress(st, blk) {
+      const total = (blk.topicIds || []).length;
+      if (!total) return { done: 0, total: 0, pct: 0 };
+      const done = blk.topicIds.filter(id => st.mastery[id] === 'green').length;
+      return { done, total, pct: Math.round((done / total) * 100) };
+    }
+
     function renderRmBlocksTable() {
       const st = getSt(), blocks = st.roadmap.blocks || [];
       const resBox = document.getElementById('rmResultBox');
@@ -4940,6 +5331,61 @@
       actBtn.textContent = st.roadmap.active ? '✓ بودجه‌بندی اختصاصی فعال است (غیرفعال‌سازی)' : '✓ تایید و فعال‌سازی در برنامه‌ریز';
       actBtn.style.background = st.roadmap.active ? '#4E80A8' : '#166549';
       document.getElementById('rmActiveStatusText').textContent = st.roadmap.active ? 'حالت فعلی: بودجه‌بندی اختصاصی فعال است ✅' : 'حالت فعلی: بودجه‌بندی ثابت ماز';
+
+      const b3d = document.getElementById('rmView3dBtn'), bTbl = document.getElementById('rmViewTblBtn');
+      if (b3d && bTbl) {
+        b3d.style.background = rmViewMode === '3d' ? '#4E80A8' : 'transparent'; b3d.style.color = rmViewMode === '3d' ? '#FFF' : 'var(--text-muted)';
+        bTbl.style.background = rmViewMode === 'table' ? '#4E80A8' : 'transparent'; bTbl.style.color = rmViewMode === 'table' ? '#FFF' : 'var(--text-muted)';
+      }
+
+      if (rmViewMode === '3d') {
+        const activeIdx = st.roadmap.activeBlockIdx || 0;
+        const totalTopics = blocks.reduce((a, b) => a + (b.topicIds || []).length, 0);
+        const doneTopics = blocks.reduce((a, b) => a + (b.topicIds || []).filter(id => st.mastery[id] === 'green').length, 0);
+        const overallPct = totalTopics ? Math.round((doneTopics / totalTopics) * 100) : 0;
+
+        const cardsHtml = blocks.map((blk, bi) => {
+          const prog = computeBlockProgress(st, blk);
+          const isDone = prog.total > 0 && prog.pct === 100;
+          const isActive = bi === activeIdx;
+          const cls = isActive ? 'is-active' : isDone ? 'is-done' : '';
+          const pinCls = isActive ? 'active' : isDone ? 'done' : 'upcoming';
+          const pinTxt = isActive ? '📍 بازه فعال' : isDone ? '✓ تکمیل شد' : `ایستگاه ${toFa(blk.num)}`;
+          const subjPills = SUBJECTS.map(sj => {
+            const cnt = blk.topicIds.filter(id => { const b = BUDGET.find(x => x.id === id); return b && b.subject === sj; }).length;
+            return cnt ? `<span class="px-1.5 py-0.5 rounded-md text-[9.5px] font-bold subj-badge-${sj}">${sj} ${toFa(cnt)}</span>` : '';
+          }).join('');
+          const crossingHtml = (blk.mazeCrossings || []).map(c => `<div class="mt-1.5 px-2 py-0.5 rounded-lg text-[9.5px] font-extrabold text-white inline-block" style="background:#FF6B5B">🏁 ${c}</div>`).join('');
+          return `
+            <div onclick="selectRoadmapBlockFrom3d(${bi})" class="rm3d-card ${cls}">
+              <span class="rm3d-pin ${pinCls}">${pinTxt}</span>
+              <div class="flex items-center justify-between gap-2 mt-1">
+                <div class="text-xs font-extrabold" style="color:var(--brand-deep)">بازه ${toFa(blk.num)} · ماه ${blk.monthName}</div>
+                <span class="text-[10px] font-extrabold" style="color:${isActive ? '#FF6B5B' : isDone ? '#166549' : 'var(--brand-mid)'}">${toFa(prog.pct)}٪</span>
+              </div>
+              <div class="text-[10.5px] mt-0.5 font-semibold" style="color:var(--text-muted)">📅 ${blk.dateRange}</div>
+              <div class="w-full h-1.5 rounded-full overflow-hidden my-2" style="background:var(--bg-subtle)">
+                <div class="h-full rounded-full transition-all" style="width:${prog.pct}%;background:${isActive ? '#FF6B5B' : isDone ? '#2E8B57' : '#4E80A8'}"></div>
+              </div>
+              <div class="flex flex-wrap gap-1">${subjPills}</div>
+              ${st.roadmap.includeGen && blk.genSummary ? `<div class="mt-2 pt-1.5 border-t text-[9.5px] truncate" style="border-color:var(--border-soft);color:#0F5E57">📘 ${blk.genSummary}</div>` : ''}
+              ${crossingHtml}
+            </div>`;
+        }).join('');
+
+        document.getElementById('rmBlocksContainer').innerHTML = `
+          <div class="rm3d-stage space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-2xl" style="background:var(--bg-card-solid);border:1px solid var(--border-soft)">
+              <div class="flex items-center gap-3 text-xs">
+                <span class="font-extrabold" style="color:var(--brand-deep)">🎯 پیشرفت کل نقشه راه: <strong>${toFa(overallPct)}٪</strong> (${toFa(doneTopics)} از ${toFa(totalTopics)} گام)</span>
+                <span class="text-[11px]" style="color:var(--text-muted)">برای تغییر بازه فعال روی هر ایستگاه کلیک کنید · برای جابه‌جایی مباحث به «جدول ویرایش» بروید</span>
+              </div>
+              <div class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold text-white" style="background:linear-gradient(135deg,#FF6B5B,#E25343)">🏆 قله هدف: ${st.roadmap.endDate}</div>
+            </div>
+            <div class="rm3d-grid">${cardsHtml}</div>
+          </div>`;
+        return;
+      }
 
       let lastMonth = '';
       let rowsHtml = '';
@@ -4999,64 +5445,132 @@
       renderRmBlocksTable();
     }
 
-    // Print-Perfect A4 Landscape Personal Roadmap PDF (#EBE7DA · #4E80A8 · #FF6B5B, Repeating thead if 2 pages)
+    // 2-Part A4 Landscape Personal Roadmap PDF (Page 1: 3D Visual Poster + Page 2+: Editorial Table)
     function printCustomRoadmapPdf() {
       const st = getSt(), blocks = st.roadmap.blocks || [];
       if (!blocks.length) { toast('ابتدا بودجه‌بندی را بچینید'); return; }
       const showMaze = document.getElementById('rmPdfShowMaze').checked;
+      const pdfMode = (document.getElementById('rmPdfMode') || {}).value || 'both';
       document.body.classList.remove('print-portrait');
 
+      const activeIdx = st.roadmap.activeBlockIdx || 0;
+      const totalTopics = blocks.reduce((a, b) => a + (b.topicIds || []).length, 0);
+      const doneTopics = blocks.reduce((a, b) => a + (b.topicIds || []).filter(id => st.mastery[id] === 'green').length, 0);
+      const overallPct = totalTopics ? Math.round((doneTopics / totalTopics) * 100) : 0;
+
+      // Page 1: 3D Poster Roadmap
+      const posterCards = blocks.map((blk, bi) => {
+        const prog = computeBlockProgress(st, blk);
+        const isDone = prog.total > 0 && prog.pct === 100;
+        const isActive = bi === activeIdx;
+        const borderCol = isActive ? '#FF6B5B' : isDone ? '#2E8B57' : '#4E80A8';
+        const badgeBg = isActive ? '#FF6B5B' : isDone ? '#2E8B57' : '#4E80A8';
+        const badgeTxt = isActive ? 'بازه فعال' : isDone ? 'تکمیل شد ✓' : `ایستگاه ${toFa(blk.num)}`;
+        const subjTags = SUBJECTS.map(sj => {
+          const c = blk.topicIds.filter(id => { const b = BUDGET.find(x => x.id === id); return b && b.subject === sj; }).length;
+          return c ? `<span style="background:#F1F5F9;color:#365F80;padding:1px 5px;border-radius:4px;font-size:8px;font-weight:700">${sj} ${toFa(c)}</span>` : '';
+        }).join(' ');
+        return `
+          <div style="background:#FFFFFF;border:1.5px solid ${borderCol};border-radius:12px;padding:9px 10px;box-shadow:0 4px 0 ${borderCol}33;position:relative">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+              <span style="font-size:10px;font-weight:800;color:#365F80">بازه ${toFa(blk.num)} · ${blk.monthName}</span>
+              <span style="background:${badgeBg};color:#FFFFFF;font-size:8px;font-weight:800;padding:1px 6px;border-radius:99px">${badgeTxt}</span>
+            </div>
+            <div style="font-size:8.5px;color:#5C7080;margin-bottom:5px">${blk.dateRange}</div>
+            <div style="height:5px;background:#EBE7DA;border-radius:99px;overflow:hidden;margin-bottom:6px">
+              <div style="height:100%;width:${prog.pct}%;background:${borderCol};border-radius:99px"></div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:3px">${subjTags}</div>
+            ${showMaze && blk.mazeCrossings && blk.mazeCrossings.length ? `<div style="margin-top:4px;font-size:8px;font-weight:800;color:#FF6B5B">🏁 ${blk.mazeCrossings.join(' · ')}</div>` : ''}
+          </div>`;
+      }).join('');
+
+      const posterPage = `
+        <div class="${pdfMode === 'both' ? 'print-page-break' : ''}" style="background:#EBE7DA;padding:14px;border-radius:14px;font-family:'Vazirmatn',sans-serif;direction:rtl;width:100%;box-sizing:border-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#FFFFFF;padding:10px 14px;border-radius:12px;border:1px solid #CBD5E1;border-right:5px solid #FF6B5B;margin-bottom:12px">
+            <div>
+              <div style="font-size:15px;font-weight:900;color:#365F80">نقشه راه اختصاصی کنکور · ${st.name}</div>
+              <div style="font-size:9.5px;color:#5C7080;margin-top:2px">نئولرن · کنکور با چاشنی سلامت روان &nbsp;|&nbsp; ${st.status} &nbsp;|&nbsp; بازه: ${st.roadmap.startDate} تا ${st.roadmap.endDate}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div style="background:#365F80;color:#FFFFFF;padding:5px 10px;border-radius:10px;text-align:center">
+                <div style="font-size:8px;opacity:0.85">تعداد بازه‌ها</div>
+                <div style="font-size:11px;font-weight:800">${toFa(blocks.length)} بازه دوهفته‌ای</div>
+              </div>
+              <div style="background:#ECFDF5;border:1.5px solid #2E8B57;color:#166549;padding:5px 10px;border-radius:10px;text-align:center">
+                <div style="font-size:8px">پیشرفت کل</div>
+                <div style="font-size:11px;font-weight:900">${toFa(overallPct)}٪</div>
+              </div>
+              <div style="text-align:left">
+                <div style="font-size:11px;font-weight:800;color:#4E80A8">دکتر عرشیا عطایی</div>
+                <div style="font-size:8.5px;color:#5C7080">سرپرست نئولرن</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">${posterCards}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;background:#FFFFFF;padding:8px 14px;border-radius:10px;border:1px solid #CBD5E1;font-size:9.5px;color:#365F80">
+            <span><strong>🏆 قله هدف:</strong> پایان کامل بودجه‌بندی تا ${st.roadmap.endDate} با پیوستگی و آرامش</span>
+            <span>امضای مشاور: __________________ &nbsp;&nbsp; امضای دانش‌آموز: __________________</span>
+          </div>
+        </div>`;
+
+      // Page 2+: Editorial Table Page (matching approved mockup!)
       let lastMonth = '';
       let rows = '';
       const compact = blocks.length > 5;
       const fs = compact ? '8.5px' : '9.5px';
-      const pad = compact ? '3.5px 5px' : '5px 6px';
+      const pad = compact ? '4px 5px' : '5px 7px';
 
-      blocks.forEach(blk => {
+      blocks.forEach((blk, bi) => {
         if (blk.monthName !== lastMonth) {
           lastMonth = blk.monthName;
-          rows += `<tr><td colspan="${st.roadmap.includeGen ? 6 : 5}" style="background:#4E80A8;color:#FFFFFF;font-weight:800;font-size:9.5px;padding:3px 8px;border:1px solid #4E80A8">ماه ${blk.monthName}</td></tr>`;
+          rows += `<tr><td colspan="${st.roadmap.includeGen ? 6 : 5}" style="background:#4E80A8;color:#FFFFFF;font-weight:800;font-size:9.5px;padding:3.5px 9px;border:1px solid #4E80A8">ماه ${blk.monthName}</td></tr>`;
         }
+        const isActive = bi === activeIdx;
+        const rowBg = isActive ? '#FFF5F3' : (bi % 2 === 0 ? '#FFFFFF' : '#FAF8F3');
         const mazeTag = showMaze && blk.mazeCrossings && blk.mazeCrossings.length
           ? blk.mazeCrossings.map(c => `<div style="margin-top:2px;background:#FF6B5B;color:#FFFFFF;border-radius:4px;padding:1px 4px;font-size:8px;font-weight:700">← ${c}</div>`).join('')
           : '';
         rows += `
           <tr>
-            <td style="background:#F7F4EC;border:1px solid #CBD5E1;padding:${pad};font-weight:800;font-size:${fs};color:#365F80;vertical-align:top;width:92px">
-              <div>بازه ${toFa(blk.num)}</div>
-              <div style="font-size:8px;font-weight:500;color:#5C7080">${blk.dateRange}</div>
+            <td style="background:${isActive ? '#FFEAE6' : '#F7F4EC'};border:1px solid #CBD5E1;border-right:${isActive ? '4px solid #FF6B5B' : '1px solid #CBD5E1'};padding:${pad};font-weight:800;font-size:${fs};color:#365F80;vertical-align:top;width:96px">
+              <div>بازه ${toFa(blk.num)} ${isActive ? '<span style="background:#FF6B5B;color:#FFF;padding:0 4px;border-radius:4px;font-size:7.5px">فعال</span>' : ''}</div>
+              <div style="font-size:8px;font-weight:500;color:#5C7080;margin-top:1px">${blk.dateRange}</div>
               ${mazeTag}
             </td>
             ${SUBJECTS.map(subj => {
               const items = blk.topicIds.map(id => BUDGET.find(x => x.id === id)).filter(x => x && x.subject === subj);
-              return `<td style="background:#FFFFFF;border:1px solid #CBD5E1;padding:${pad};font-size:${fs};line-height:1.4;vertical-align:top">${items.map(b => `<div>• ${b.title}</div>`).join('')}</td>`;
+              return `<td style="background:${rowBg};border:1px solid #CBD5E1;padding:${pad};font-size:${fs};line-height:1.45;vertical-align:top">${items.map(b => {
+                const isG = st.mastery[b.id] === 'green';
+                return `<div style="display:inline-block;margin:1.5px 2px;padding:1.5px 5px;border-radius:6px;background:${isG ? '#ECFDF5' : '#FFFFFF'};border:1px solid ${isG ? '#A7F3D0' : '#DCE4EC'};color:${isG ? '#166549' : '#1E293B'}">${isG ? '✓' : '○'} ${b.title}</div>`;
+              }).join('')}</td>`;
             }).join('')}
-            ${st.roadmap.includeGen ? `<td style="background:#F4FBF9;border:1px solid #CBD5E1;padding:${pad};font-size:${fs};line-height:1.4;vertical-align:top;color:#0F5E57">${blk.genSummary || ''}</td>` : ''}
+            ${st.roadmap.includeGen ? `<td style="background:${isActive ? '#FFF5F3' : '#F4FBF9'};border:1px solid #CBD5E1;padding:${pad};font-size:${fs};line-height:1.45;vertical-align:top;color:#0F5E57">${blk.genSummary || ''}</td>` : ''}
           </tr>`;
       });
 
-      document.getElementById('printArea').innerHTML = `
+      const tablePage = `
         <div style="display:flex;gap:10px;background:#EBE7DA;padding:10px;border-radius:12px;font-family:'Vazirmatn',sans-serif;direction:rtl;width:100%;box-sizing:border-box">
-          <div style="width:28px;background:#4E80A8;color:#FFFFFF;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 0;flex-shrink:0">
-            <div style="font-weight:900;font-size:16px">N</div>
-            <div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:700;white-space:nowrap">نئولرن · کنکور با چاشنی سلامت روان</div>
+          <div style="width:26px;background:#365F80;color:#FFFFFF;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 0;flex-shrink:0">
+            <div style="font-weight:900;font-size:15px">N</div>
+            <div style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:9.5px;font-weight:700;white-space:nowrap">نئولرن · کنکور با چاشنی سلامت روان</div>
             <div style="width:7px;height:7px;border-radius:99px;background:#FF6B5B"></div>
           </div>
           <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px">
-            <div style="display:flex;justify-content:space-between;align-items:center;background:#FFFFFF;padding:8px 12px;border-radius:9px;border:1px solid #CBD5E1;border-right:4px solid #FF6B5B">
+            <div style="display:flex;justify-content:space-between;align-items:center;background:#FFFFFF;padding:8px 12px;border-radius:9px;border:1px solid #CBD5E1;border-right:4px solid #4E80A8">
               <div>
-                <div style="font-size:13.5px;font-weight:800;color:#365F80">نقشه راه اختصاصی کنکور · ${st.name}</div>
-                <div style="font-size:9.5px;color:#5C7080;margin-top:2px">${st.status} &nbsp;|&nbsp; هدف: ${st.taraz || 'تجربی'} &nbsp;|&nbsp; مطالعه روزانه: ${toFa(st.defaultHours)} ساعت &nbsp;|&nbsp; بازه: ${st.roadmap.startDate} تا ${st.roadmap.endDate}</div>
+                <div style="font-size:13px;font-weight:800;color:#365F80">جدول تفصیلی مباحث نقشه راه · ${st.name}</div>
+                <div style="font-size:9px;color:#5C7080;margin-top:2px">${st.status} &nbsp;|&nbsp; هدف: ${st.taraz || 'تجربی'} &nbsp;|&nbsp; بازه: ${st.roadmap.startDate} تا ${st.roadmap.endDate}</div>
               </div>
               <div style="text-align:left">
-                <div style="font-size:11px;font-weight:800;color:#4E80A8">دکتر عرشیا عطایی</div>
-                <div style="font-size:9px;color:#5C7080">سرپرست نئولرن</div>
+                <div style="font-size:10.5px;font-weight:800;color:#4E80A8">دکتر عرشیا عطایی</div>
+                <div style="font-size:8.5px;color:#5C7080">سرپرست نئولرن</div>
               </div>
             </div>
-            <table style="width:100%;table-layout:fixed;border-collapse:collapse;background:#FFFFFF">
+            <table style="width:100%;table-layout:fixed;border-collapse:collapse;background:#FFFFFF;border-radius:8px;overflow:hidden">
               <thead>
-                <tr style="background:#365F80;color:#FFFFFF;font-size:10px">
-                  <th style="width:92px;padding:6px;border:1px solid #365F80">بازه و تاریخ</th>
+                <tr style="background:#365F80;color:#FFFFFF;font-size:9.5px">
+                  <th style="width:96px;padding:6px;border:1px solid #365F80">بازه و تاریخ</th>
                   <th style="padding:6px;border:1px solid #4E80A8">زیست‌شناسی</th>
                   <th style="padding:6px;border:1px solid #4E80A8">فیزیک</th>
                   <th style="padding:6px;border:1px solid #4E80A8">شیمی</th>
@@ -5068,20 +5582,363 @@
             </table>
           </div>
         </div>`;
+
+      document.getElementById('printArea').innerHTML = pdfMode === 'poster' ? posterPage : pdfMode === 'table' ? tablePage : (posterPage + tablePage);
       setTimeout(() => window.print(), 180);
     }
 
-    function toggleCatchUp(chk) { getSt().catchUp = chk; saveState(); }
+    // ==================== V7 HELPERS: FILL MODE, < > TARGET NAV, REVIEW EXAM BANNER, GENERAL DRAG, STUDY HOURS MODAL, PLAN ARCHIVE, KEYBOARD SHORTCUTS ====================
+    function updateFillMode(val) {
+      const st = getSt();
+      st.fillMode = val;
+      st.catchUp = (val === 'block_forward');
+      saveState();
+      renderReviewExamBanner();
+    }
+    function toggleCatchUp(chk) { updateFillMode(chk ? 'block_forward' : 'block_review'); }
+
+    function shiftActiveTarget(delta) {
+      const st = getSt();
+      if (st.roadmap && st.roadmap.active && st.roadmap.blocks.length) {
+        const maxIdx = st.roadmap.blocks.length - 1;
+        st.roadmap.activeBlockIdx = Math.max(0, Math.min(maxIdx, (st.roadmap.activeBlockIdx || 0) + delta));
+      } else {
+        st.targetExam = Math.max(1, Math.min(EXAMS_META.length, (Number(st.targetExam) || 1) + delta));
+      }
+      saveState();
+      populatePlannerTargetDropdown();
+      renderPlannerAdvisorBanner();
+      renderReviewExamBanner();
+      updateRoadmapBlockNavUI();
+      renderTopicPool();
+      if (state.activeTab === 'tracker') renderTracker();
+    }
 
     function populatePlannerTargetDropdown() {
-      const st = getSt(), sel = document.getElementById('targetExamSelect');
+      const st = getSt(), sel = document.getElementById('targetExamSelect'), lbl = document.getElementById('targetExamNavLabel');
       if (st.roadmap && st.roadmap.active && st.roadmap.blocks.length) {
-        sel.innerHTML = st.roadmap.blocks.map((b, i) => `<option value="${i}">نقشه راه · بازه ${toFa(b.num)} (${b.dateRange})</option>`).join('');
-        sel.value = st.roadmap.activeBlockIdx || 0;
+        const idx = st.roadmap.activeBlockIdx || 0;
+        const blk = st.roadmap.blocks[idx] || st.roadmap.blocks[0];
+        if (sel) {
+          sel.innerHTML = st.roadmap.blocks.map((b, i) => `<option value="${i}">نقشه راه · بازه ${toFa(b.num)} (${b.dateRange})</option>`).join('');
+          sel.value = idx;
+        }
+        if (lbl) lbl.textContent = `بازه ${toFa(blk.num)} (${blk.dateRange})`;
       } else {
-        sel.innerHTML = EXAMS_META.map(e => `<option value="${e.num}">${e.title} · ${e.date}</option>`).join('');
-        sel.value = st.targetExam || 1;
+        const exNum = Number(st.targetExam) || 1;
+        const ex = EXAMS_META.find(e => e.num === exNum) || EXAMS_META[0];
+        if (sel) {
+          sel.innerHTML = EXAMS_META.map(e => `<option value="${e.num}">${e.title} · ${e.date}</option>`).join('');
+          sel.value = exNum;
+        }
+        if (lbl) lbl.textContent = `${ex.title} · ${ex.date}`;
       }
+    }
+
+    function toggleSkipUpcomingReviews() {
+      const st = getSt();
+      st.skipUpcomingReviews = !st.skipUpcomingReviews;
+      saveState();
+      renderReviewExamBanner();
+    }
+
+    function renderReviewExamBanner() {
+      const st = getSt(), box = document.getElementById('reviewExamBanner');
+      if (!box) return;
+      if (st.roadmap && st.roadmap.active && st.roadmap.blocks.length) { box.classList.add('hidden'); return; }
+      const fm = st.fillMode || (st.catchUp === false ? 'block_only' : 'block_forward');
+      const checkExams = fm === 'block_forward' ? [st.targetExam, st.targetExam + 1] : [st.targetExam];
+      const revExam = checkExams.find(exN => BUDGET.filter(b => b.exam === exN && b.isReview && (st.mastery[b.id] || 'white') !== 'green').length >= 4);
+      if (!revExam) { box.classList.add('hidden'); return; }
+      const exMeta = EXAMS_META.find(e => e.num === revExam) || { title: 'آزمون ' + toFa(revExam), date: '' };
+      const revCnt = BUDGET.filter(b => b.exam === revExam && b.isReview && (st.mastery[b.id] || 'white') !== 'green').length;
+      const skipping = !!st.skipUpcomingReviews;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <span>🔁 <strong>${exMeta.title} (${exMeta.date})</strong> یک آزمون مرورمحور است و <strong>${toFa(revCnt)} مبحث مروری</strong> دارد. ${skipping ? '(در چیدمان فعلاً نادیده گرفته می‌شود)' : '(در چیدمان هوشمند لحاظ می‌شود)'}</span>
+        <button type="button" onclick="toggleSkipUpcomingReviews()" class="px-2.5 py-1 rounded-xl text-[10.5px] font-extrabold text-white" style="background:${skipping ? '#4E80A8' : '#365F80'}">${skipping ? 'لحاظ کردن مرورها در چیدمان' : 'عبور موقت از مرورهای بعدی'}</button>`;
+    }
+
+    // General Subjects Drag & Drop Handlers
+    let genDragPayload = null;
+    function onGenDragStart(e, fromCol, itemIdx) { genDragPayload = { fromCol, itemIdx }; }
+    function onGenDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+    function onGenDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+    function onGenDrop(e, targetCol) {
+      e.preventDefault(); e.currentTarget.classList.remove('drag-over');
+      if (!genDragPayload) return;
+      const st = getSt();
+      const { fromCol, itemIdx } = genDragPayload;
+      genDragPayload = null;
+      if (fromCol === targetCol) return;
+      const srcArr = getGenDayItems(st, fromCol);
+      const dstArr = getGenDayItems(st, targetCol);
+      if (!srcArr[itemIdx]) return;
+      const [moved] = srcArr.splice(itemIdx, 1);
+      dstArr.push(moved);
+      st.genWeekPlan[fromCol] = srcArr;
+      st.genWeekPlan[targetCol] = dstArr;
+      if (!Array.isArray(st.genDayCaps)) st.genDayCaps = [1,1,1,1,1,1,1];
+      if ((Number(st.genDayCaps[targetCol]) || 0) < dstArr.length) st.genDayCaps[targetCol] = dstArr.length;
+      saveState(); renderGeneralWeek();
+    }
+
+    // Study Hours Split & Per-Weekday Fixed Schedule Modal
+    function openStudyHoursModal() {
+      const st = getSt();
+      const defGen = 1;
+      const defSpec = Math.max(1, (Number(st.defaultHours) || 8) - defGen);
+      if (!Array.isArray(st.weekdaySpecCaps) || st.weekdaySpecCaps.length !== 7) st.weekdaySpecCaps = Array(7).fill(defSpec);
+      if (!Array.isArray(st.weekdayGenCaps) || st.weekdayGenCaps.length !== 7) st.weekdayGenCaps = Array(7).fill(defGen);
+      document.getElementById('shQuickSpec').value = st.weekdaySpecCaps[0];
+      document.getElementById('shQuickGen').value = st.weekdayGenCaps[0];
+      renderStudyHoursTable();
+      openModal('studyHoursModal');
+    }
+
+    function renderStudyHoursTable() {
+      const st = getSt();
+      document.getElementById('studyHoursWeekBody').innerHTML = DAYS.map((dayName, wi) => {
+        const sp = Number(st.weekdaySpecCaps[wi]) || 0;
+        const gn = Number(st.weekdayGenCaps[wi]) || 0;
+        return `
+          <tr class="subtle-box">
+            <td class="p-2 font-bold rounded-r-lg" style="color:var(--brand-deep)">${dayName}</td>
+            <td class="p-1 text-center"><input id="shSpec_${wi}" type="number" min="0" max="15" value="${sp}" oninput="refreshShWeeklyTotal()" class="w-14 text-center py-1 rounded-lg border font-bold" style="background:var(--bg-card-solid);border-color:var(--border-soft)" /></td>
+            <td class="p-1 text-center"><input id="shGen_${wi}" type="number" min="0" max="5" value="${gn}" oninput="refreshShWeeklyTotal()" class="w-12 text-center py-1 rounded-lg border font-bold" style="background:var(--bg-card-solid);border-color:var(--border-soft)" /></td>
+            <td id="shSum_${wi}" class="p-1 text-center font-extrabold rounded-l-lg" style="color:var(--brand-deep)">${toFa(sp + gn)}س</td>
+          </tr>`;
+      }).join('');
+      refreshShWeeklyTotal();
+    }
+
+    function applyQuickHoursToAllDays() {
+      const sp = Math.max(0, Math.min(15, Number(document.getElementById('shQuickSpec').value) || 0));
+      const gn = Math.max(0, Math.min(5, Number(document.getElementById('shQuickGen').value) || 0));
+      for (let wi = 0; wi < 7; wi++) {
+        const e1 = document.getElementById('shSpec_' + wi), e2 = document.getElementById('shGen_' + wi);
+        if (e1) e1.value = sp;
+        if (e2) e2.value = gn;
+      }
+      refreshShWeeklyTotal();
+    }
+
+    function refreshShWeeklyTotal() {
+      let totSpec = 0, totGen = 0;
+      for (let wi = 0; wi < 7; wi++) {
+        const sp = Number((document.getElementById('shSpec_' + wi) || {}).value) || 0;
+        const gn = Number((document.getElementById('shGen_' + wi) || {}).value) || 0;
+        totSpec += sp; totGen += gn;
+        const cell = document.getElementById('shSum_' + wi);
+        if (cell) cell.textContent = toFa(sp + gn) + 'س';
+      }
+      const box = document.getElementById('shWeeklyTotalBox');
+      if (box) box.textContent = `جمع هفته: ${toFa(totSpec)} ساعت تخصصی + ${toFa(totGen)} ساعت عمومی = ${toFa(totSpec + totGen)} ساعت کل`;
+    }
+
+    function saveStudyHoursModal() {
+      const st = getSt();
+      st.weekdaySpecCaps = [];
+      st.weekdayGenCaps = [];
+      let sumTotal = 0;
+      for (let wi = 0; wi < 7; wi++) {
+        const sp = Math.max(0, Math.min(15, Number((document.getElementById('shSpec_' + wi) || {}).value) || 0));
+        const gn = Math.max(0, Math.min(5, Number((document.getElementById('shGen_' + wi) || {}).value) || 0));
+        st.weekdaySpecCaps.push(sp);
+        st.weekdayGenCaps.push(gn);
+        sumTotal += (sp + gn);
+      }
+      st.defaultHours = Math.max(2, Math.round(sumTotal / 7));
+      // Apply directly to current week's dayCaps & genDayCaps (mapped by real weekdayIdx!)
+      const sDays = getStudentDays(st);
+      sDays.forEach((dObj, colIdx) => {
+        st.dayCaps[colIdx] = st.weekdaySpecCaps[dObj.weekdayIdx];
+        st.genDayCaps[colIdx] = st.examDays[colIdx] ? 0 : st.weekdayGenCaps[dObj.weekdayIdx];
+      });
+      closeModal('studyHoursModal');
+      saveState();
+      renderCrm();
+      renderMatrix();
+      renderStudentStats();
+      toast('تفکیک ساعات تخصصی/عمومی و برنامه روزهای هفته ذخیره و به نقشه راه متصل شد');
+    }
+
+    // Weekly Plan Archive System
+    let viewingArchiveId = null;
+    function buildPlanSnapshot(st, title, sourceTag = 'دستی') {
+      const jD = getStudentJalaliDates(st);
+      const nDays = Math.max(1, Math.min(7, Number(st.planDays) || 7));
+      let totalHours = 0, totalTests = 0;
+      for (let d = 0; d < nDays; d++) {
+        totalHours += getDayHours(st, d);
+        (st.weekPlan[d] || []).forEach(p => { totalTests += (Number(p.testCount) || 0); });
+      }
+      return {
+        id: 'arc_' + Date.now() + '_' + Math.random().toString(36).slice(2,5),
+        title: title || `${jD[0]} تا ${jD[jD.length - 1]}`,
+        savedAt: new Date().toLocaleDateString('fa-IR'),
+        source: sourceTag,
+        planDays: nDays,
+        startDay: st.startDay,
+        customStartDate: st.customStartDate || '',
+        weekOffset: st.weekOffset || 0,
+        weekLabel: `${jD[0]} تا ${jD[jD.length - 1]}`,
+        totalHours,
+        totalTests,
+        weekPlan: JSON.parse(JSON.stringify(st.weekPlan || [[],[],[],[],[],[],[]])),
+        genWeekPlan: JSON.parse(JSON.stringify(st.genWeekPlan || [[],[],[],[],[],[],[]])),
+        genDayCaps: JSON.parse(JSON.stringify(st.genDayCaps || [1,1,1,1,1,1,1])),
+        examDays: JSON.parse(JSON.stringify(st.examDays || ['','','','','','',''])),
+        routines: JSON.parse(JSON.stringify(st.routines || [[],[],[],[],[],[],[]])),
+        challenges: JSON.parse(JSON.stringify(st.challenges || ['','','','','','',''])),
+        advisorNote: st.advisorNote || '',
+        commitment: st.commitment || ''
+      };
+    }
+
+    function autoArchiveCurrentPlan(st, sourceTag) {
+      if (!Array.isArray(st.planArchive)) st.planArchive = [];
+      const jD = getStudentJalaliDates(st);
+      const defTitle = `${jD[0]} تا ${jD[jD.length - 1]}`;
+      const snap = buildPlanSnapshot(st, defTitle, sourceTag);
+      const existingIdx = st.planArchive.findIndex(a => a.title === defTitle);
+      if (existingIdx >= 0) {
+        st.planArchive[existingIdx] = snap;
+      } else {
+        st.planArchive.unshift(snap);
+      }
+      saveState();
+      if (state.activeTab === 'crm') renderCrmArchive();
+    }
+
+    function promptSavePlanArchive(isSilent = false) {
+      const st = getSt();
+      if (!Array.isArray(st.planArchive)) st.planArchive = [];
+      const jD = getStudentJalaliDates(st);
+      const defTitle = `${jD[0]} تا ${jD[jD.length - 1]}`;
+      const existing = st.planArchive.find(a => a.title === defTitle);
+      document.getElementById('acTitleInput').value = defTitle;
+      const notice = document.getElementById('acConflictNotice');
+      const repBtn = document.getElementById('acReplaceBtn');
+      if (existing) {
+        notice.classList.remove('hidden');
+        notice.textContent = `برنامه‌ای با عنوان «${defTitle}» قبلاً در آرشیو ذخیره شده است. می‌توانید جایگزین کنید یا عنوان را تغییر دهید و نسخه جدید بسازید.`;
+        repBtn.classList.remove('hidden');
+      } else {
+        notice.classList.add('hidden');
+        repBtn.classList.add('hidden');
+      }
+      openModal('archiveConflictModal');
+    }
+
+    function confirmSaveArchive(action) {
+      const st = getSt();
+      if (!Array.isArray(st.planArchive)) st.planArchive = [];
+      const title = document.getElementById('acTitleInput').value.trim();
+      if (!title) { toast('عنوان نسخه آرشیو را وارد کنید'); return; }
+      const existingIdx = st.planArchive.findIndex(a => a.title === title);
+      const snap = buildPlanSnapshot(st, title, 'دستی');
+      if (existingIdx >= 0) {
+        if (action === 'replace') {
+          st.planArchive[existingIdx] = snap;
+        } else {
+          snap.title = `${title} (نسخه ${toFa(st.planArchive.length + 1)})`;
+          st.planArchive.unshift(snap);
+        }
+      } else {
+        st.planArchive.unshift(snap);
+      }
+      closeModal('archiveConflictModal');
+      saveState();
+      if (state.activeTab === 'crm') renderCrmArchive();
+      toast(`برنامه «${snap.title}» در آرشیو پرونده ذخیره شد`);
+    }
+
+    function renderCrmArchive() {
+      const st = getSt(), box = document.getElementById('crmArchiveList');
+      if (!box) return;
+      const list = st.planArchive || [];
+      box.innerHTML = list.map(a => `
+        <div class="subtle-box p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-extrabold truncate" style="color:var(--brand-deep)">📅 ${a.title}</div>
+            <div class="text-[10px]" style="color:var(--text-muted)">${toFa(a.totalHours || 0)}س تخصصی · ${toFa(a.totalTests || 0)} تست · ثبت: ${a.savedAt} (${a.source || 'دستی'})</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="openArchiveViewer('${a.id}')" class="px-2 py-1 rounded-lg text-[10.5px] font-bold" style="background:var(--brand-soft);color:var(--brand-deep)">👁 مشاهده</button>
+            <button type="button" onclick="deleteArchiveItem('${a.id}')" class="text-[10px] opacity-50 hover:opacity-100 px-1">✕</button>
+          </div>
+        </div>`).join('') || `<div class="text-xs text-center py-3" style="color:var(--text-muted)">هنوز برنامه‌ای آرشیو نشده است (با هر خروجی PDF/اکسل خودکار ذخیره می‌شود).</div>`;
+    }
+
+    function openArchiveViewer(arcId) {
+      const st = getSt();
+      const arc = (st.planArchive || []).find(a => a.id === arcId);
+      if (!arc) return;
+      viewingArchiveId = arcId;
+      document.getElementById('avTitle').textContent = `برنامه آرشیوشده: ${arc.title}`;
+      document.getElementById('avMeta').textContent = `${st.name} · ${toFa(arc.totalHours || 0)} ساعت تخصصی · ${toFa(arc.totalTests || 0)} تست · ذخیره در ${arc.savedAt}`;
+      const nDays = arc.planDays || 7;
+      const startIdx = Number(arc.startDay) || 0;
+      const cols = Array.from({length: nDays}, (_, i) => DAYS[(startIdx + i) % 7]);
+      const rows = SUBJECTS.map(sj => `
+        <tr>
+          <td class="p-2 font-extrabold subj-badge-${sj} rounded-lg">${SUBJ_FULL[sj]}</td>
+          ${cols.map((_, d) => {
+            const parts = ((arc.weekPlan || [])[d] || []).filter(p => p.subject === sj);
+            return `<td class="p-1.5 border rounded-lg align-top text-[10.5px]" style="border-color:var(--border-soft);background:var(--bg-card-solid)">${parts.map(p => `<div class="mb-1">${formatPartText(p)}</div>`).join('') || '<span class="opacity-35">—</span>'}</td>`;
+          }).join('')}
+        </tr>`).join('');
+      const genRow = `
+        <tr>
+          <td class="p-2 font-extrabold rounded-lg" style="background:rgba(13,148,136,0.12);color:#0F5E57">عمومی</td>
+          ${cols.map((_, d) => {
+            const raw = (arc.genWeekPlan || [])[d];
+            const items = Array.isArray(raw) ? raw : (raw ? [raw] : []);
+            return `<td class="p-1.5 border rounded-lg align-top text-[10px]" style="border-color:var(--border-soft)">${items.map(x => `<div>• ${x.title}</div>`).join('') || '<span class="opacity-35">—</span>'}</td>`;
+          }).join('')}
+        </tr>`;
+      document.getElementById('avBody').innerHTML = `
+        <table class="w-full min-w-[720px] border-separate border-spacing-1">
+          <thead><tr><th class="p-2 text-right">درس</th>${cols.map((dn, d) => `<th class="p-2 rounded-lg" style="background:var(--bg-subtle)">${dn}${arc.examDays && arc.examDays[d] ? `<div class="text-[9px] text-rose-600">${arc.examDays[d]}</div>` : ''}</th>`).join('')}</tr></thead>
+          <tbody>${rows}${genRow}</tbody>
+        </table>
+        ${arc.advisorNote ? `<div class="mt-2 p-2.5 rounded-xl subtle-box text-[11px]"><strong>یادداشت مشاور:</strong> ${arc.advisorNote}</div>` : ''}`;
+      openModal('archiveViewerModal');
+    }
+
+    function restoreCurrentArchiveToWorkspace() {
+      const st = getSt();
+      const arc = (st.planArchive || []).find(a => a.id === viewingArchiveId);
+      if (!arc) return;
+      st.planDays = arc.planDays || 7;
+      st.startDay = arc.startDay || 0;
+      st.customStartDate = arc.customStartDate || '';
+      st.weekOffset = arc.weekOffset || 0;
+      st.weekPlan = JSON.parse(JSON.stringify(arc.weekPlan || [[],[],[],[],[],[],[]]));
+      st.genWeekPlan = JSON.parse(JSON.stringify(arc.genWeekPlan || [[],[],[],[],[],[],[]]));
+      st.genDayCaps = JSON.parse(JSON.stringify(arc.genDayCaps || [1,1,1,1,1,1,1]));
+      st.examDays = JSON.parse(JSON.stringify(arc.examDays || ['','','','','','','']));
+      st.routines = JSON.parse(JSON.stringify(arc.routines || [[],[],[],[],[],[],[]]));
+      st.challenges = JSON.parse(JSON.stringify(arc.challenges || ['','','','','','','']));
+      st.advisorNote = arc.advisorNote || '';
+      st.commitment = arc.commitment || '';
+      closeModal('archiveViewerModal');
+      saveState();
+      switchTab('planner');
+      renderStudentWorkspace();
+      toast(`برنامه «${arc.title}» به میز کار بازگردانی شد`);
+    }
+
+    function printCurrentArchivePdf() {
+      restoreCurrentArchiveToWorkspace();
+      printWeeklyPdf('both');
+    }
+
+    function deleteArchiveItem(arcId) {
+      const st = getSt();
+      st.planArchive = (st.planArchive || []).filter(a => a.id !== arcId);
+      saveState(); renderCrmArchive(); toast('نسخه از آرشیو حذف شد');
     }
 
     function renderPlannerAdvisorBanner() {
@@ -5099,7 +5956,8 @@
 
     function populateDropdowns() {
       const opts = EXAMS_META.map(e => `<option value="${e.num}">${e.title} · ${e.date}</option>`).join('');
-      document.getElementById('targetExamSelect').innerHTML = opts;
+      const te = document.getElementById('targetExamSelect');
+      if (te) te.innerHTML = opts;
       document.getElementById('resExamSelect').innerHTML = EXAMS_META.map(e => `<option value="${e.num}">${e.title}</option>`).join('');
     }
 
@@ -5108,10 +5966,49 @@
       if (pop.classList.contains('open') && !pop.contains(e.target) && !e.target.closest('.prio-btn')) closePopover();
       if (e.target && e.target.classList && e.target.classList.contains('modal-backdrop')) e.target.classList.remove('open');
     });
+
+    // Global Keyboard Shortcuts (Enter to save open modal, Esc to close, Arrows for week/block, Ctrl+S, Ctrl+P)
     document.addEventListener('keydown', (e) => {
+      const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+      const topModal = openModals.length ? openModals[openModals.length - 1] : null;
+      const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+      const isTyping = (tag === 'input' || tag === 'textarea' || tag === 'select');
+
       if (e.key === 'Escape') {
         closePopover();
-        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+        if (topModal) topModal.classList.remove('open');
+        return;
+      }
+
+      if (e.key === 'Enter' && topModal) {
+        if (tag === 'textarea' && !e.ctrlKey && !e.metaKey) return;
+        const mid = topModal.id;
+        if (mid === 'partEditorModal') { e.preventDefault(); savePartEditor(); return; }
+        if (mid === 'examDayModal') { e.preventDefault(); saveExamDay(); return; }
+        if (mid === 'routineModal') { e.preventDefault(); applyRecurringRoutine(); return; }
+        if (mid === 'topicRuleModal') { e.preventDefault(); saveTopicRule(); return; }
+        if (mid === 'customExamModal') { e.preventDefault(); saveCustomExam(); return; }
+        if (mid === 'studyHoursModal') { e.preventDefault(); saveStudyHoursModal(); return; }
+        if (mid === 'archiveConflictModal') { e.preventDefault(); confirmSaveArchive('new'); return; }
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveState();
+        if (typeof ghPushNow === 'function' && ghConfig && ghConfig.token) ghPushNow();
+        else toast('تغییرات ذخیره شد ✓');
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'p' && state.currentView === 'student' && !topModal) {
+        e.preventDefault();
+        openModal('exportModal');
+        return;
+      }
+
+      if (!isTyping && !topModal && state.currentView === 'student' && state.activeTab === 'planner') {
+        if (e.key === 'ArrowRight') { e.preventDefault(); e.shiftKey ? shiftActiveTarget(-1) : shiftWeekOffset(-1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); e.shiftKey ? shiftActiveTarget(1) : shiftWeekOffset(1); }
       }
     });
 
