@@ -286,7 +286,7 @@
           <button type="button" id="hflt-all" onclick="setHomeFilter('all')" class="px-3 py-1.5 rounded-xl text-xs font-bold">همه</button>
           <button type="button" id="hflt-noplan" onclick="setHomeFilter('noplan')" class="px-3 py-1.5 rounded-xl text-xs font-bold">در انتظار برنامه</button>
           <button type="button" id="hflt-drop" onclick="setHomeFilter('drop')" class="px-3 py-1.5 rounded-xl text-xs font-bold">افت تراز</button>
-          <button type="button" id="hflt-late" onclick="setHomeFilter('late')" class="px-3 py-1.5 rounded-xl text-xs font-bold">دیرشروع</button>
+          <button type="button" id="hflt-archived" onclick="setHomeFilter('archived')" class="px-3 py-1.5 rounded-xl text-xs font-bold">آرشیوشده‌ها</button>
         </div>
         <input id="homeSearchInput" type="text" oninput="renderHome()" placeholder="جستجوی نام دانش‌آموز..." class="text-xs px-3 py-1.5 rounded-xl border w-full sm:w-56 focus:outline-none" style="background:var(--bg-subtle);border-color:var(--border-soft)" />
       </div>
@@ -313,7 +313,6 @@
             <div class="flex items-center flex-wrap gap-2">
               <strong id="heroStudentName" class="text-sm font-extrabold" style="color:var(--brand-deep)">—</strong>
               <span id="heroStudentMeta" class="text-[11px]" style="color:var(--text-muted)">—</span>
-              <span id="statLateBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:rgba(217,155,38,0.16);color:#B47B00">دیرشروع</span>
             </div>
             <div class="flex items-center flex-wrap gap-2 mt-0.5 text-[11px]" style="color:var(--text-muted)">
               <span id="statStartDayBadge">شروع هفته: شنبه</span> ·
@@ -359,14 +358,7 @@
                 <button type="button" onclick="shiftActiveTarget(1)" title="بازه / آزمون بعد" class="w-6 h-6 rounded-lg text-xs font-extrabold hover:opacity-80">›</button>
                 <select id="targetExamSelect" onchange="updateTargetExam(this.value)" class="hidden"></select>
               </div>
-              <div class="inline-flex p-0.5 rounded-xl" style="background:var(--bg-subtle)">
-                <button type="button" id="phase1Btn" onclick="setExamPhase(1)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">هفته ۱ (مطالعه)</button>
-                <button type="button" id="phase2Btn" onclick="setExamPhase(2)" class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition">هفته ۲ (تست)</button>
-              </div>
-              <label class="flex items-center gap-1.5 text-xs font-semibold cursor-pointer px-2.5 py-1.5 rounded-xl" style="background:var(--bg-subtle)">
-                <input id="lateStarterToggle" type="checkbox" onchange="toggleLateStarter(this.checked)" class="accent-amber-600 w-3.5 h-3.5" />
-                <span>دیرشروع</span>
-              </label>
+
               <select id="fillModeSelect" onchange="updateFillMode(this.value)" title="منطق پر کردن زمان اضافه پس از تکمیل بازه فعال" class="text-xs font-bold px-2.5 py-1.5 rounded-xl focus:outline-none cursor-pointer" style="background:var(--bg-subtle);color:var(--brand-deep)">
                 <option value="block_forward">پیشروی پیوسته: نگاه به جلو ⏩</option>
                 <option value="block_review">تکمیل بازه + مرور عقب ⏪</option>
@@ -515,7 +507,7 @@
                 <h2 class="text-sm font-extrabold" style="color:var(--brand-deep)">مشخصات و تنظیمات پایه</h2>
                 <div class="flex items-center gap-1.5">
                   <button type="button" onclick="openSingleIntakeModal()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg" style="background:var(--brand-soft);color:var(--brand-deep)">ورود فرم اولیه (متن/تکی)</button>
-                  <button type="button" onclick="deleteCurrentStudent()" class="text-[11px] font-semibold px-2 py-1 rounded-lg" style="color:#DC2626;background:rgba(220,38,38,0.08)">حذف</button>
+                  <button type="button" onclick="archiveCurrentStudent()" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg" style="color:#B45309;background:var(--yellow-bg)">آرشیو دانش‌آموز</button>
                 </div>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
@@ -694,8 +686,38 @@
         </div>
       </section>
 
-      <!-- TAB 4: PERSONAL LATE-STARTER ROADMAP (3-STAGE WIZARD) -->
+      <!-- TAB 4: ROADMAP & TRACK SELECTOR (MAZ / CHATR-E NEJAT / CUSTOM) -->
       <section id="tab-roadmap" class="hidden space-y-4">
+        <!-- 3-Way Student Track Selector -->
+        <div class="card p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold" style="color:var(--brand-deep)">مسیر و بودجه‌بندی فعال دانش‌آموز</h2>
+              <div id="rmTrackDesc" class="text-[11px] mt-0.5" style="color:var(--text-muted)">انتخاب کنید بانک مباحث، پیشروی و چیدمان هوشمند بر اساس کدام مسیر کار کند</div>
+            </div>
+            <div class="inline-flex p-1 rounded-xl gap-1 flex-wrap" style="background:var(--bg-subtle)">
+              <button type="button" id="trkBtn-maz" onclick="setStudentTrack('maz')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">ماز عادی (شروع مهر)</button>
+              <button type="button" id="trkBtn-chatr" onclick="setStudentTrack('chatr')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">🪂 چتر نجات ماز (۱۷ مرحله)</button>
+              <button type="button" id="trkBtn-custom" onclick="setStudentTrack('custom')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">نقشه راه اختصاصی</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chatr-e Nejat Interactive 17-Stage Panel -->
+        <div id="chatrNejatPanel" class="hidden space-y-4">
+          <div class="card p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold" style="color:var(--brand-deep)">🪂 پروژه چتر نجات ماز (شروع از آذر · ۱۷ مرحله)</h3>
+                <div class="text-[11px] mt-0.5" style="color:var(--text-muted)">روی هر مرحله کلیک کنید تا به عنوان مرحله فعال در برنامه‌ریز، بانک مباحث و نقشه پیشروی تنظیم شود</div>
+              </div>
+              <span id="chatrOverallPctBadge" class="px-3 py-1 rounded-xl text-xs font-extrabold" style="background:var(--green-bg);color:var(--green-text)">پیشرفت کل: ۰٪</span>
+            </div>
+            <div id="chatrStagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+        </div>
+
+        <div id="customRoadmapPanel" class="space-y-4">
         <!-- Roadmap Top Config & Feasibility Card -->
         <div class="card p-4 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -779,6 +801,7 @@
           </div>
           <div id="rmBlocksContainer" class="overflow-x-auto"></div>
         </div>
+        </div>
       </section>
     </div>
   </main>
@@ -815,7 +838,7 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-sm font-extrabold" style="color:var(--brand-deep)">راه‌اندازی دانش‌آموز جدید</h3>
-          <div id="obStepSubtitle" class="text-[11px] mt-0.5" style="color:var(--text-muted)">گام ۱ از ۴ · اطلاعات اولیه (دستی یا پیست متن فرم)</div>
+          <div id="obStepSubtitle" class="text-[11px] mt-0.5" style="color:var(--text-muted)">گام ۱ از ۵ · اطلاعات اولیه (دستی یا پیست متن فرم)</div>
         </div>
         <button type="button" onclick="closeModal('onboardingModal')" class="opacity-60 hover:opacity-100 px-1">✕</button>
       </div>
@@ -1402,11 +1425,31 @@
     </div>
   </div>
 
+  <!-- Permanent Delete Confirmation Modal (for Archived Students) -->
+  <div id="permDeleteModal" class="modal-backdrop no-print">
+    <div class="modal-card w-full max-w-sm p-5 space-y-3.5 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold" style="color:#DC2626">حذف دائمی پرونده دانش‌آموز</h3>
+        <button type="button" onclick="closeModal('permDeleteModal')" class="opacity-60 hover:opacity-100">✕</button>
+      </div>
+      <div id="permDeleteText" class="subtle-box p-3 leading-6">آیا از حذف دائمی این پرونده مطمئن هستید؟ این کار قابل بازگشت نیست.</div>
+      <div class="flex gap-2">
+        <button type="button" onclick="confirmPermanentDelete()" class="flex-1 py-2.5 rounded-xl font-bold text-white" style="background:#DC2626">حذف دائمی</button>
+        <button type="button" onclick="closeModal('permDeleteModal')" class="px-4 py-2.5 rounded-xl font-bold border" style="border-color:var(--border-strong);color:var(--text-muted)">انصراف</button>
+      </div>
+    </div>
+  </div>
+
   <div id="printArea"></div>
 
   <script>
-    const EXAMS_META = [{"num": 1, "title": "آزمون ۱", "date": "۱۷ مهر"}, {"num": 2, "title": "آزمون ۲", "date": "۱ آبان"}, {"num": 3, "title": "آزمون ۳", "date": "۱۵ آبان"}, {"num": 4, "title": "آزمون ۴", "date": "۲۹ آبان"}, {"num": 5, "title": "آزمون ۵", "date": "۱۳ آذر"}, {"num": 6, "title": "آزمون ۶", "date": "۲۷ آذر"}, {"num": 7, "title": "آزمون ۷", "date": "۲۵ دی"}, {"num": 8, "title": "آزمون ۸", "date": "۹ بهمن"}, {"num": 9, "title": "آزمون ۹", "date": "۲۳ بهمن"}, {"num": 10, "title": "آزمون ۱۰", "date": "۷ اسفند"}, {"num": 11, "title": "آزمون ۱۱", "date": "۲۱ اسفند"}];
+    const EXAMS_META = [{"num": 1, "title": "آزمون ۱", "date": "۱۷ مهر"}, {"num": 2, "title": "آزمون ۲", "date": "۱ آبان"}, {"num": 3, "title": "آزمون ۳", "date": "۱۵ آبان"}, {"num": 4, "title": "آزمون ۴", "date": "۲۹ آبان"}, {"num": 5, "title": "آزمون ۵", "date": "۱۳ آذر"}, {"num": 6, "title": "آزمون ۶", "date": "۲۷ آذر"}, {"num": 6.5, "title": "آزمون هدیه", "date": "۱۱ دی", "isDey11": true}, {"num": 7, "title": "آزمون ۷", "date": "۲۵ دی"}, {"num": 8, "title": "آزمون ۸", "date": "۹ بهمن"}, {"num": 9, "title": "آزمون ۹", "date": "۲۳ بهمن"}, {"num": 10, "title": "آزمون ۱۰", "date": "۷ اسفند"}, {"num": 11, "title": "آزمون ۱۱", "date": "۲۱ اسفند"}];
+    function getExamMeta(num) { return EXAMS_META.find(e => e.num === Number(num)) || EXAMS_META[0]; }
     const BUDGET = [{"id": "b001", "exam": 1, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۱ گ ۱و۲", "isReview": false, "priority": "important", "avgQ": "۱ تا ۲ سوال", "note": "مفاهیم پایه زیست دهم؛ سریع و قابل جمع‌بندی."}, {"id": "b002", "exam": 1, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۱ گ ۳", "isReview": false, "priority": "important", "avgQ": "۱ تا ۲ سوال", "note": "مفاهیم پایه زیست دهم؛ سریع و قابل جمع‌بندی."}, {"id": "b003", "exam": 1, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۲ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "گوارش، تنفس و گردش مواد؛ بسیار پرتکرار و پربازده."}, {"id": "b004", "exam": 1, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۲ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "گوارش، تنفس و گردش مواد؛ بسیار پرتکرار و پربازده."}, {"id": "b005", "exam": 2, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۲ گ ۳", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "گوارش، تنفس و گردش مواد؛ بسیار پرتکرار و پربازده."}, {"id": "b006", "exam": 2, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۳ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "گوارش، تنفس و گردش مواد؛ بسیار پرتکرار و پربازده."}, {"id": "b007", "exam": 2, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۳ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "گوارش، تنفس و گردش مواد؛ بسیار پرتکرار و پربازده."}, {"id": "b008", "exam": 2, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۳ گ ۳", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "گوارش، تنفس و گردش مواد؛ بسیار پرتکرار و پربازده."}, {"id": "b009", "exam": 3, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۴ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "گوارش، تنفس و گردش مواد؛ بسیار پرتکرار و پربازده."}, {"id": "b010", "exam": 3, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۴ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "گوارش، تنفس و گردش مواد؛ بسیار پرتکرار و پربازده."}, {"id": "b011", "exam": 3, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۴ گ ۳", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "گوارش، تنفس و گردش مواد؛ بسیار پرتکرار و پربازده."}, {"id": "b012", "exam": 3, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۴ گ ۴", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "گوارش، تنفس و گردش مواد؛ بسیار پرتکرار و پربازده."}, {"id": "b013", "exam": 4, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۵ گ ۱", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "تنظیم اسمزی و نفرون؛ مهم و ترکیبی با هورمون‌ها."}, {"id": "b014", "exam": 4, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۵ گ ۲", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "تنظیم اسمزی و نفرون؛ مهم و ترکیبی با هورمون‌ها."}, {"id": "b015", "exam": 4, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۵ گ ۳", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "تنظیم اسمزی و نفرون؛ مهم و ترکیبی با هورمون‌ها."}, {"id": "b016", "exam": 4, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۶ گ ۱", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "زیست گیاهی دهم؛ برای دیرشروع‌ها در اولویت آخر است."}, {"id": "b017", "exam": 4, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۶ گ ۲", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "زیست گیاهی دهم؛ برای دیرشروع‌ها در اولویت آخر است."}, {"id": "b018", "exam": 5, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۶ گ ۳", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "زیست گیاهی دهم؛ برای دیرشروع‌ها در اولویت آخر است."}, {"id": "b019", "exam": 5, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۷ گ ۱", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "زیست گیاهی دهم؛ برای دیرشروع‌ها در اولویت آخر است."}, {"id": "b020", "exam": 5, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۷ گ ۲", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "زیست گیاهی دهم؛ برای دیرشروع‌ها در اولویت آخر است."}, {"id": "b021", "exam": 5, "subject": "زیست", "grade": "دهم", "title": "پ ۱۰ ف ۷ گ ۳", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "زیست گیاهی دهم؛ برای دیرشروع‌ها در اولویت آخر است."}, {"id": "b022", "exam": 6, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۱ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b023", "exam": 6, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۱ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b024", "exam": 6, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۲ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b025", "exam": 6, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۲ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b026", "exam": 6, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۲ گ ۳", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b027", "exam": 8, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۳ گ ۱", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "حرکتی و تقسیم یاخته؛ مهم و ترکیبی با ژنتیک."}, {"id": "b028", "exam": 8, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۳ گ ۲", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "حرکتی و تقسیم یاخته؛ مهم و ترکیبی با ژنتیک."}, {"id": "b029", "exam": 8, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۴ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b030", "exam": 8, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۴ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b031", "exam": 9, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۵ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b032", "exam": 9, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۵ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b033", "exam": 9, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۵ گ ۳", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b034", "exam": 9, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۶ گ ۱", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "حرکتی و تقسیم یاخته؛ مهم و ترکیبی با ژنتیک."}, {"id": "b035", "exam": 9, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۶ گ ۲", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "حرکتی و تقسیم یاخته؛ مهم و ترکیبی با ژنتیک."}, {"id": "b036", "exam": 9, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۶ گ ۳", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "حرکتی و تقسیم یاخته؛ مهم و ترکیبی با ژنتیک."}, {"id": "b037", "exam": 10, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۷ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b038", "exam": 10, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۷ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b039", "exam": 10, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۷ گ ۳", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b040", "exam": 10, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۷ گ ۴", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b041", "exam": 11, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۸ گ ۱", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "تولیدمثل نهاندانگان (گیاهی)؛ برای دیرشروع قابل حذف است."}, {"id": "b042", "exam": 11, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۸ گ ۲", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "تولیدمثل نهاندانگان (گیاهی)؛ برای دیرشروع قابل حذف است."}, {"id": "b043", "exam": 11, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۸ گ ۳", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "تولیدمثل نهاندانگان (گیاهی)؛ برای دیرشروع قابل حذف است."}, {"id": "b044", "exam": 11, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۹ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b045", "exam": 11, "subject": "زیست", "grade": "یازدهم", "title": "پ ۱۱ ف ۹ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های کلیدی زیست یازدهم (عصبی، حواس، هورمون، ایمنی، تولیدمثل، ف۹)."}, {"id": "b046", "exam": 1, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b047", "exam": 1, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b048", "exam": 2, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ گ ۳", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b049", "exam": 2, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۱ گ ۱", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b050", "exam": 2, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۱ گ ۲", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b051", "exam": 3, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b052", "exam": 3, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b053", "exam": 4, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ گ ۳", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b054", "exam": 4, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۲ گ ۲", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b055", "exam": 4, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b056", "exam": 5, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۱", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b057", "exam": 5, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۲", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b058", "exam": 5, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۳ گ ۱", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b059", "exam": 5, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b060", "exam": 6, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۳", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b061", "exam": 6, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۴ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b062", "exam": 6, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۴ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b063", "exam": 7, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۴ گ ۳", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b064", "exam": 7, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۱", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b065", "exam": 7, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۲", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b066", "exam": 7, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۳", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b067", "exam": 7, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۴ گ ۱ و ۲", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b068", "exam": 8, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۵ گ ۱", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "تنفس یاخته‌ای و فتوسنتز؛ نیازمند مرور منظم."}, {"id": "b069", "exam": 8, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۵ گ ۲", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "تنفس یاخته‌ای و فتوسنتز؛ نیازمند مرور منظم."}, {"id": "b070", "exam": 9, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۵ گ ۱", "isReview": true, "priority": "important", "avgQ": "۲ سوال", "note": "تنفس یاخته‌ای و فتوسنتز؛ نیازمند مرور منظم."}, {"id": "b071", "exam": 9, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۵ گ ۲", "isReview": true, "priority": "important", "avgQ": "۲ سوال", "note": "تنفس یاخته‌ای و فتوسنتز؛ نیازمند مرور منظم."}, {"id": "b072", "exam": 9, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۵ گ ۳", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "تنفس یاخته‌ای و فتوسنتز؛ نیازمند مرور منظم."}, {"id": "b073", "exam": 9, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۶ گ ۱", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "تنفس یاخته‌ای و فتوسنتز؛ نیازمند مرور منظم."}, {"id": "b074", "exam": 10, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۶ گ ۱", "isReview": true, "priority": "important", "avgQ": "۲ سوال", "note": "تنفس یاخته‌ای و فتوسنتز؛ نیازمند مرور منظم."}, {"id": "b075", "exam": 10, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۶ گ ۲", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "تنفس یاخته‌ای و فتوسنتز؛ نیازمند مرور منظم."}, {"id": "b076", "exam": 10, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۶ گ ۳", "isReview": false, "priority": "important", "avgQ": "۲ سوال", "note": "تنفس یاخته‌ای و فتوسنتز؛ نیازمند مرور منظم."}, {"id": "b077", "exam": 11, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۷ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b078", "exam": 11, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۷ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b079", "exam": 11, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۷ گ ۳", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b080", "exam": 11, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۸ گ ۱", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b081", "exam": 11, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۸ گ ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b082", "exam": 11, "subject": "زیست", "grade": "دوازدهم", "title": "پ ۱۲ ف ۸ گ ۳", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "فصل‌های طلایی زیست دوازدهم (مولکول‌ها، جریان اطلاعات، ژنتیک، فناوری و رفتار)."}, {"id": "b083", "exam": 11, "subject": "زیست", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۵ و ۶", "isReview": true, "priority": "important", "avgQ": "۲ سوال", "note": "تنفس یاخته‌ای و فتوسنتز؛ نیازمند مرور منظم."}, {"id": "b084", "exam": 1, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۱ تا سر چگالی", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b085", "exam": 1, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۱ از چگالی تا آخر", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b086", "exam": 2, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۲ تا سر فشار در شاره ها", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b087", "exam": 2, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۲ از فشار در شاره ها تا سر شناوری", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b088", "exam": 2, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۲ از شناوری تا آخر", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b089", "exam": 3, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۳ تا سر انرژی پتانسیل", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b090", "exam": 3, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۳ از انرژی پتانسیل تا سر انرژی مکانیکی", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b091", "exam": 3, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۳ از انرژی مکانیکی تا آخر", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b092", "exam": 4, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۴ تا گرما", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b093", "exam": 4, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۴ از گرما تا سر تغییر حالت ماده", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b094", "exam": 5, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۴ از تغییر حالت ماده تا روش انتقال", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b095", "exam": 5, "subject": "فیزیک", "grade": "دهم", "title": "پ ۱۰ ف ۴ از روش انتقال تا آخر", "isReview": false, "priority": "gold", "avgQ": "۱ تا ۲ سوال", "note": "فیزیک دهم (اندازه‌گیری، فشار، کار و انرژی، گرما)؛ سریع‌ترین درصد فیزیک."}, {"id": "b096", "exam": 6, "subject": "فیزیک", "grade": "یازدهم", "title": "پ ۱۱ ف ۱ تا سر میدان الکتریکی", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "الکتریسیته ساکن و مدار؛ بخش خازن، مقاومت و توان طلایی است."}, {"id": "b097", "exam": 6, "subject": "فیزیک", "grade": "یازدهم", "title": "پ ۱۱ ف ۱ از میدان الکتریکی تا سر پتانسیل", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "الکتریسیته ساکن و مدار؛ بخش خازن، مقاومت و توان طلایی است."}, {"id": "b098", "exam": 8, "subject": "فیزیک", "grade": "یازدهم", "title": "پ ۱۱ ف ۱ از پتانسیل تا آخر", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "الکتریسیته ساکن و مدار؛ بخش خازن، مقاومت و توان طلایی است."}, {"id": "b099", "exam": 8, "subject": "فیزیک", "grade": "یازدهم", "title": "پ ۱۱ ف ۲ تا سر عوامل موثر بر مقاومت", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "الکتریسیته ساکن و مدار؛ بخش خازن، مقاومت و توان طلایی است."}, {"id": "b100", "exam": 9, "subject": "فیزیک", "grade": "یازدهم", "title": "پ ۱۱ ف ۲ از سر عوامل موثر بر مقاومت تا توان", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "الکتریسیته ساکن و مدار؛ بخش خازن، مقاومت و توان طلایی است."}, {"id": "b101", "exam": 9, "subject": "فیزیک", "grade": "یازدهم", "title": "پ ۱۱ ف ۲ از توان تا آخر", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "الکتریسیته ساکن و مدار؛ بخش خازن، مقاومت و توان طلایی است."}, {"id": "b102", "exam": 10, "subject": "فیزیک", "grade": "یازدهم", "title": "پ ۱۱ ف ۳ تا سر میدان مغناطیسی", "isReview": false, "priority": "gold", "avgQ": "۳ سوال", "note": "مغناطیس و القا؛ ۳ سوال بسیار پربازده و ثابت."}, {"id": "b103", "exam": 10, "subject": "فیزیک", "grade": "یازدهم", "title": "پ ۱۱ ف ۳ از میدان مغناطیسی تا پدیده القا", "isReview": false, "priority": "gold", "avgQ": "۳ سوال", "note": "مغناطیس و القا؛ ۳ سوال بسیار پربازده و ثابت."}, {"id": "b104", "exam": 11, "subject": "فیزیک", "grade": "یازدهم", "title": "پ ۱۱ ف ۳ از پدیده القا تا قانون لنز", "isReview": false, "priority": "gold", "avgQ": "۳ سوال", "note": "مغناطیس و القا؛ ۳ سوال بسیار پربازده و ثابت."}, {"id": "b105", "exam": 11, "subject": "فیزیک", "grade": "یازدهم", "title": "پ ۱۱ ف ۳ از قانون لنز تا آخر", "isReview": false, "priority": "gold", "avgQ": "۳ سوال", "note": "مغناطیس و القا؛ ۳ سوال بسیار پربازده و ثابت."}, {"id": "b106", "exam": 1, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ تا سر شتاب متوسط", "isReview": false, "priority": "gold", "avgQ": "۲ سوال", "note": "تیپ‌های کوتاه و فرمولی حرکت و دینامیک."}, {"id": "b107", "exam": 2, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ تا سر شتاب متوسط مرور", "isReview": true, "priority": "gold", "avgQ": "۲ سوال", "note": "تیپ‌های کوتاه و فرمولی حرکت و دینامیک."}, {"id": "b108", "exam": 2, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ تا سر شتاب ثابت", "isReview": false, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "حرکت و دینامیک؛ مهم اما برخی مسائل زمان‌برند."}, {"id": "b109", "exam": 3, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ سرعت ثابت مرور", "isReview": true, "priority": "gold", "avgQ": "۲ سوال", "note": "تیپ‌های کوتاه و فرمولی حرکت و دینامیک."}, {"id": "b110", "exam": 3, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ از شتاب ثابت تا انتها", "isReview": false, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "حرکت و دینامیک؛ مهم اما برخی مسائل زمان‌برند."}, {"id": "b111", "exam": 4, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ از شتاب ثابت تا انتها مرور", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "حرکت و دینامیک؛ مهم اما برخی مسائل زمان‌برند."}, {"id": "b112", "exam": 4, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ تا سر اصطکاک", "isReview": false, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "حرکت و دینامیک؛ مهم اما برخی مسائل زمان‌برند."}, {"id": "b113", "exam": 5, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ مرور", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "حرکت و دینامیک؛ مهم اما برخی مسائل زمان‌برند."}, {"id": "b114", "exam": 5, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ از اصطکاک تا سر تکانه", "isReview": false, "priority": "gold", "avgQ": "۲ سوال", "note": "تیپ‌های کوتاه و فرمولی حرکت و دینامیک."}, {"id": "b115", "exam": 6, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ تا سر تکانه مرور", "isReview": true, "priority": "gold", "avgQ": "۲ سوال", "note": "تیپ‌های کوتاه و فرمولی حرکت و دینامیک."}, {"id": "b116", "exam": 6, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ از تکانه تا انتها", "isReview": false, "priority": "gold", "avgQ": "۲ سوال", "note": "تیپ‌های کوتاه و فرمولی حرکت و دینامیک."}, {"id": "b117", "exam": 7, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ مرور", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "حرکت و دینامیک؛ مهم اما برخی مسائل زمان‌برند."}, {"id": "b118", "exam": 7, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ مرور", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "حرکت و دینامیک؛ مهم اما برخی مسائل زمان‌برند."}, {"id": "b119", "exam": 7, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ تا سر انرژی در حرکت", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۵ سوال", "note": "نوسان و موج (۵ سوال) و اتمی و هسته‌ای (۳ سوال)؛ طلایی‌ترین بخش فیزیک."}, {"id": "b120", "exam": 7, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ از انرژی در حرکت تا مشخصه موج", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۵ سوال", "note": "نوسان و موج (۵ سوال) و اتمی و هسته‌ای (۳ سوال)؛ طلایی‌ترین بخش فیزیک."}, {"id": "b121", "exam": 8, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ تا سر مشخصه موج مرور", "isReview": true, "priority": "gold", "avgQ": "۳ تا ۵ سوال", "note": "نوسان و موج (۵ سوال) و اتمی و هسته‌ای (۳ سوال)؛ طلایی‌ترین بخش فیزیک."}, {"id": "b122", "exam": 8, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ از مشخصه موج تا سر موج عرضی", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۵ سوال", "note": "نوسان و موج (۵ سوال) و اتمی و هسته‌ای (۳ سوال)؛ طلایی‌ترین بخش فیزیک."}, {"id": "b123", "exam": 9, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ از موج و انواع آن تا موج عرضی مرور", "isReview": true, "priority": "gold", "avgQ": "۳ تا ۵ سوال", "note": "نوسان و موج (۵ سوال) و اتمی و هسته‌ای (۳ سوال)؛ طلایی‌ترین بخش فیزیک."}, {"id": "b124", "exam": 9, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ از موج عرضی تا سر بازتاب موج", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۵ سوال", "note": "نوسان و موج (۵ سوال) و اتمی و هسته‌ای (۳ سوال)؛ طلایی‌ترین بخش فیزیک."}, {"id": "b125", "exam": 10, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ از موج صوتی تا سر بازتاب موج مرور", "isReview": true, "priority": "gold", "avgQ": "۳ تا ۵ سوال", "note": "نوسان و موج (۵ سوال) و اتمی و هسته‌ای (۳ سوال)؛ طلایی‌ترین بخش فیزیک."}, {"id": "b126", "exam": 10, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ از بازتاب موج تا انتها", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۵ سوال", "note": "نوسان و موج (۵ سوال) و اتمی و هسته‌ای (۳ سوال)؛ طلایی‌ترین بخش فیزیک."}, {"id": "b127", "exam": 11, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۴ تا سر لیزر", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۵ سوال", "note": "نوسان و موج (۵ سوال) و اتمی و هسته‌ای (۳ سوال)؛ طلایی‌ترین بخش فیزیک."}, {"id": "b128", "exam": 11, "subject": "فیزیک", "grade": "دوازدهم", "title": "پ ۱۲ ف ۴ از لیزر تا انتها", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۵ سوال", "note": "نوسان و موج (۵ سوال) و اتمی و هسته‌ای (۳ سوال)؛ طلایی‌ترین بخش فیزیک."}, {"id": "b129", "exam": 1, "subject": "شیمی", "grade": "دهم", "title": "پ ۱۰ ف ۱ تا سر شمارش ذره ها", "isReview": false, "priority": "gold", "avgQ": "۳ سوال", "note": "فصل ۱ و ۳ شیمی دهم بسیار پرتکرار و نمره‌آورند."}, {"id": "b130", "exam": 1, "subject": "شیمی", "grade": "دهم", "title": "پ ۱۰ ف ۱ از شمارش ذره ها تا سر ساختار اتم", "isReview": false, "priority": "gold", "avgQ": "۳ سوال", "note": "فصل ۱ و ۳ شیمی دهم بسیار پرتکرار و نمره‌آورند."}, {"id": "b131", "exam": 2, "subject": "شیمی", "grade": "دهم", "title": "مرور نور", "isReview": true, "priority": "gold", "avgQ": "۳ سوال", "note": "فصل ۱ و ۳ شیمی دهم بسیار پرتکرار و نمره‌آورند."}, {"id": "b132", "exam": 2, "subject": "شیمی", "grade": "دهم", "title": "پ ۱۰ ف ۱ از ساختار اتم تا سر ساختار اتم و رفتار آن", "isReview": false, "priority": "gold", "avgQ": "۳ سوال", "note": "فصل ۱ و ۳ شیمی دهم بسیار پرتکرار و نمره‌آورند."}, {"id": "b133", "exam": 2, "subject": "شیمی", "grade": "دهم", "title": "پ ۱۰ ف ۱ از سر ساختار اتم و رفتار آن تا آخر فصل", "isReview": false, "priority": "gold", "avgQ": "۳ سوال", "note": "فصل ۱ و ۳ شیمی دهم بسیار پرتکرار و نمره‌آورند."}, {"id": "b134", "exam": 3, "subject": "شیمی", "grade": "دهم", "title": "پ ۱۰ ف ۲ تا سر رفتار اکسیدها", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "استوکیومتری ترکیبی ف۲ دهم برای دیرشروع قابل حذف است."}, {"id": "b135", "exam": 3, "subject": "شیمی", "grade": "دهم", "title": "پ ۱۰ ف ۲ از رفتار اکسیدها تا سر شیمی سبز", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "استوکیومتری ترکیبی ف۲ دهم برای دیرشروع قابل حذف است."}, {"id": "b136", "exam": 4, "subject": "شیمی", "grade": "دهم", "title": "پ ۱۰ ف ۲ از سر شیمی سبز تا انتها", "isReview": false, "priority": "optional", "avgQ": "۱ تا ۲ سوال", "note": "استوکیومتری ترکیبی ف۲ دهم برای دیرشروع قابل حذف است."}, {"id": "b137", "exam": 4, "subject": "شیمی", "grade": "دهم", "title": "پ ۱۰ ف ۳ تا سر غلظت مولی", "isReview": false, "priority": "gold", "avgQ": "۳ سوال", "note": "فصل ۱ و ۳ شیمی دهم بسیار پرتکرار و نمره‌آورند."}, {"id": "b138", "exam": 5, "subject": "شیمی", "grade": "دهم", "title": "پ ۱۰ ف ۳ از غلظت مولی تا سر آب و دیگر حلال ها", "isReview": false, "priority": "gold", "avgQ": "۳ سوال", "note": "فصل ۱ و ۳ شیمی دهم بسیار پرتکرار و نمره‌آورند."}, {"id": "b139", "exam": 5, "subject": "شیمی", "grade": "دهم", "title": "پ ۱۰ ف ۳ از آب و دیگر حلال ها تا آخر", "isReview": false, "priority": "gold", "avgQ": "۳ سوال", "note": "فصل ۱ و ۳ شیمی دهم بسیار پرتکرار و نمره‌آورند."}, {"id": "b140", "exam": 6, "subject": "شیمی", "grade": "یازدهم", "title": "پ ۱۱ ف ۱ تا سر دنیایی رنگی", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۴ سوال", "note": "شیمی یازدهم با ۱۰ تا ۱۲ سوال، پرسوال‌ترین پایه شیمی کنکور است."}, {"id": "b141", "exam": 6, "subject": "شیمی", "grade": "یازدهم", "title": "پ ۱۱ ف ۱ از دنیایی رنگی تا سر گنج های اعماق", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۴ سوال", "note": "شیمی یازدهم با ۱۰ تا ۱۲ سوال، پرسوال‌ترین پایه شیمی کنکور است."}, {"id": "b142", "exam": 8, "subject": "شیمی", "grade": "یازدهم", "title": "پ ۱۱ ف ۱ از گنج‌های اعماق تا سر نامگذاری آلکان", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۴ سوال", "note": "شیمی یازدهم با ۱۰ تا ۱۲ سوال، پرسوال‌ترین پایه شیمی کنکور است."}, {"id": "b143", "exam": 8, "subject": "شیمی", "grade": "یازدهم", "title": "پ ۱۱ ف ۱ از نامگذاری آلکان تا انتها", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۴ سوال", "note": "شیمی یازدهم با ۱۰ تا ۱۲ سوال، پرسوال‌ترین پایه شیمی کنکور است."}, {"id": "b144", "exam": 9, "subject": "شیمی", "grade": "یازدهم", "title": "پ ۱۱ ف ۲ تا سر آنتالپی", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۴ سوال", "note": "شیمی یازدهم با ۱۰ تا ۱۲ سوال، پرسوال‌ترین پایه شیمی کنکور است."}, {"id": "b145", "exam": 9, "subject": "شیمی", "grade": "یازدهم", "title": "پ ۱۱ ف ۲ از آنتالپی تا سر غذای سالم", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۴ سوال", "note": "شیمی یازدهم با ۱۰ تا ۱۲ سوال، پرسوال‌ترین پایه شیمی کنکور است."}, {"id": "b146", "exam": 10, "subject": "شیمی", "grade": "یازدهم", "title": "پ ۱۱ ف ۲ از غذای سالم تا سر سرعت تولید", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۴ سوال", "note": "شیمی یازدهم با ۱۰ تا ۱۲ سوال، پرسوال‌ترین پایه شیمی کنکور است."}, {"id": "b147", "exam": 10, "subject": "شیمی", "grade": "یازدهم", "title": "پ ۱۱ ف ۲ از سرعت تولید تا انتها", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۴ سوال", "note": "شیمی یازدهم با ۱۰ تا ۱۲ سوال، پرسوال‌ترین پایه شیمی کنکور است."}, {"id": "b148", "exam": 11, "subject": "شیمی", "grade": "یازدهم", "title": "پ ۱۱ ف ۳ تا سر الکلها و اسیدها", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۴ سوال", "note": "شیمی یازدهم با ۱۰ تا ۱۲ سوال، پرسوال‌ترین پایه شیمی کنکور است."}, {"id": "b149", "exam": 11, "subject": "شیمی", "grade": "یازدهم", "title": "پ ۱۱ ف ۳ از الکلها و اسیدها تا انتها", "isReview": false, "priority": "gold", "avgQ": "۳ تا ۴ سوال", "note": "شیمی یازدهم با ۱۰ تا ۱۲ سوال، پرسوال‌ترین پایه شیمی کنکور است."}, {"id": "b150", "exam": 1, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ تا سر در جست و جوی پاک کننده های جدید", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b151", "exam": 1, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ از در جست و جو پاک کننده های جدید تا باهم بیاندیشیم ص ۱۴", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b152", "exam": 2, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ از باهم بیاندیشیم ص ۱۴ تا سر ثابت تعادل", "isReview": false, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b153", "exam": 2, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ از ثابت تعادل تا سر PH", "isReview": false, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b154", "exam": 3, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ از PH تا سر شوینده های خورنده", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b155", "exam": 4, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۱ از شوینده های خورنده تا انتها", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b156", "exam": 4, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ تا سر واکنش های شیمیایی", "isReview": false, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b157", "exam": 4, "subject": "شیمی", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۱ PH", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b158", "exam": 5, "subject": "شیمی", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۱", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b159", "exam": 5, "subject": "شیمی", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۲ تا سر واکنش های شیمیایی", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b160", "exam": 5, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ از واکنش های شیمیایی تا سر سلول سوختی", "isReview": false, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b161", "exam": 6, "subject": "شیمی", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۲ از جاری شدن انرژی تا سر سلول سوختی", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b162", "exam": 6, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ از سلول سوختی تا سر ص ۶۰", "isReview": false, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b163", "exam": 7, "subject": "شیمی", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۱", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b164", "exam": 7, "subject": "شیمی", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۲ تا سر ص ۶۰", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b165", "exam": 7, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۲ از ص ۶۰ تا انتها", "isReview": false, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b166", "exam": 8, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ تا سر هنرنمایی در شاره ها", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b167", "exam": 9, "subject": "شیمی", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۳ تا سر هنرنمایی در شاره ها", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b168", "exam": 9, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ از هنرنمایی شاره ها تا سر فلزها", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b169", "exam": 9, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ از فلزها تا سر خود را بیازمایید ص ۸۶", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b170", "exam": 10, "subject": "شیمی", "grade": "دوازدهم", "title": "مرور پ ۱۲ از هنرنمایی شاره تا سر خود را بیازمایید ص۸۶", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b171", "exam": 10, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۳ از خود را بیازمایید ص ۸۶ تا انتها", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b172", "exam": 10, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۴ تا انتهای باهم بیاندیشیم ص ۹۹", "isReview": false, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b173", "exam": 11, "subject": "شیمی", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۳", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b174", "exam": 11, "subject": "شیمی", "grade": "دوازدهم", "title": "مرور پ ۱۲ ف ۴ تا انتهای باهم بیاندیشیم ص ۹۹", "isReview": true, "priority": "important", "avgQ": "۲ تا ۳ سوال", "note": "اسید و باز و الکتروشیمی؛ مفاهیم طلایی و مسائل پیچیده Ka/K اولویت ۲."}, {"id": "b175", "exam": 11, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۴ از ص ۱۰۰ تا سر ارزش فناوری های شیمیایی", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b176", "exam": 11, "subject": "شیمی", "grade": "دوازدهم", "title": "پ ۱۲ ف ۴ از فناوری های شیمیایی تا انتها", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۳ سوال", "note": "ف۳ دوازدهم، شوینده‌ها و مفاهیم ف۴ بسیار پربازده و سریع‌اند."}, {"id": "b177", "exam": 1, "subject": "ریاضی", "grade": "مشترک", "title": "معادله، نامعادله و تعیین علامت تا سر معادلات گنگ", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b178", "exam": 1, "subject": "ریاضی", "grade": "مشترک", "title": "معادله، نامعادله و تعیین علامت تا انتها", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b179", "exam": 1, "subject": "ریاضی", "grade": "مشترک", "title": "تابع تا سر تبدیل نمودارها", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b180", "exam": 1, "subject": "ریاضی", "grade": "مشترک", "title": "تابع از تبدیل نمودارها تا سر ترکیب توابع", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b181", "exam": 2, "subject": "ریاضی", "grade": "مشترک", "title": "تابع از ترکیب تابع تا سر وارون تابع", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b182", "exam": 2, "subject": "ریاضی", "grade": "مشترک", "title": "تابع از وارون تابع تا انتها", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b183", "exam": 2, "subject": "ریاضی", "grade": "مشترک", "title": "معادله درجه ۲", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b184", "exam": 2, "subject": "ریاضی", "grade": "مشترک", "title": "سهمی", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b185", "exam": 3, "subject": "ریاضی", "grade": "مشترک", "title": "توانهای گویا تا سر اتحاد های جبری", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b186", "exam": 3, "subject": "ریاضی", "grade": "مشترک", "title": "توانهای گویا از اتحاد های جبری تا انتها", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b187", "exam": 3, "subject": "ریاضی", "grade": "مشترک", "title": "مثلثات تا سر اتحادهای مثلثاتی", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b188", "exam": 3, "subject": "ریاضی", "grade": "مشترک", "title": "مثلثات از اتحادها تا سر توابع متناوب", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b189", "exam": 4, "subject": "ریاضی", "grade": "مشترک", "title": "مثلثات از توابع متناوب تا سر تانژانت", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b190", "exam": 4, "subject": "ریاضی", "grade": "مشترک", "title": "مثلثات از تانژانت تا انتها", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b191", "exam": 4, "subject": "ریاضی", "grade": "مشترک", "title": "توابع نمایی", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b192", "exam": 4, "subject": "ریاضی", "grade": "مشترک", "title": "لگاریتم", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b193", "exam": 4, "subject": "ریاضی", "grade": "مشترک", "title": "قدر مطلق", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b194", "exam": 4, "subject": "ریاضی", "grade": "مشترک", "title": "جز صحیح", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b195", "exam": 5, "subject": "ریاضی", "grade": "مشترک", "title": "مجموعه و الگو تا سر دنباله حسابی", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b196", "exam": 5, "subject": "ریاضی", "grade": "مشترک", "title": "دنباله حسابی و دنباله هندسی", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b197", "exam": 5, "subject": "ریاضی", "grade": "مشترک", "title": "مرور تابع و مثلثات", "isReview": true, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b198", "exam": 5, "subject": "ریاضی", "grade": "مشترک", "title": "حد تا سر فرایندهای حدی", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b199", "exam": 5, "subject": "ریاضی", "grade": "مشترک", "title": "حد از فرایندهای حدی تا رفع ابهام", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b200", "exam": 5, "subject": "ریاضی", "grade": "مشترک", "title": "حد از رفع ابهام تا سر حد بینهایت", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b201", "exam": 5, "subject": "ریاضی", "grade": "مشترک", "title": "حد بینهایت", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b202", "exam": 6, "subject": "ریاضی", "grade": "مشترک", "title": "حد در بینهایت", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b203", "exam": 6, "subject": "ریاضی", "grade": "مشترک", "title": "پیوستگی", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b204", "exam": 6, "subject": "ریاضی", "grade": "مشترک", "title": "مرور حد", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b205", "exam": 6, "subject": "ریاضی", "grade": "مشترک", "title": "آمار تا سر شاخص های پراکندگی", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b206", "exam": 6, "subject": "ریاضی", "grade": "مشترک", "title": "آمار شاخص های پراکندگی", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b207", "exam": 6, "subject": "ریاضی", "grade": "مشترک", "title": "مشتق تا سر مشتق درجه د", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b208", "exam": 7, "subject": "ریاضی", "grade": "مشترک", "title": "مشتق از سر مشتق درجه دو تا سر مشتق پذیری", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b209", "exam": 7, "subject": "ریاضی", "grade": "مشترک", "title": "مشتق پذیری", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b210", "exam": 7, "subject": "ریاضی", "grade": "مشترک", "title": "مرور تابع", "isReview": true, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b211", "exam": 7, "subject": "ریاضی", "grade": "مشترک", "title": "مرور مثلثات", "isReview": true, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b212", "exam": 8, "subject": "ریاضی", "grade": "مشترک", "title": "دامنه و نمودار تابع مشتق", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b213", "exam": 8, "subject": "ریاضی", "grade": "مشترک", "title": "مشتق تابع مرکب تا انتها", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b214", "exam": 8, "subject": "ریاضی", "grade": "مشترک", "title": "هندسه تحلیلی معادله خط و فاصله دو نقطه و نقطه وسط خط", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b215", "exam": 8, "subject": "ریاضی", "grade": "مشترک", "title": "هندسه تحلیلی فاصله نقطه از خط", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b216", "exam": 8, "subject": "ریاضی", "grade": "مشترک", "title": "هندسه تا سر تالس", "isReview": false, "priority": "optional", "avgQ": "۱ سوال", "note": "بهینه‌سازی و هندسه پایه برای دیرشروع‌ها قابل حذف است."}, {"id": "b217", "exam": 8, "subject": "ریاضی", "grade": "مشترک", "title": "هندسه تالس", "isReview": false, "priority": "optional", "avgQ": "۱ سوال", "note": "بهینه‌سازی و هندسه پایه برای دیرشروع‌ها قابل حذف است."}, {"id": "b218", "exam": 8, "subject": "ریاضی", "grade": "مشترک", "title": "هندسه تفکر جسمی", "isReview": false, "priority": "optional", "avgQ": "۱ سوال", "note": "بهینه‌سازی و هندسه پایه برای دیرشروع‌ها قابل حذف است."}, {"id": "b219", "exam": 9, "subject": "ریاضی", "grade": "مشترک", "title": "هندسه تشابه", "isReview": false, "priority": "optional", "avgQ": "۱ سوال", "note": "بهینه‌سازی و هندسه پایه برای دیرشروع‌ها قابل حذف است."}, {"id": "b220", "exam": 9, "subject": "ریاضی", "grade": "مشترک", "title": "هندسه نسبت مساحت‌ها تا آخر", "isReview": false, "priority": "optional", "avgQ": "۱ سوال", "note": "بهینه‌سازی و هندسه پایه برای دیرشروع‌ها قابل حذف است."}, {"id": "b221", "exam": 9, "subject": "ریاضی", "grade": "مشترک", "title": "کاربرد مشتق تا سر اکسترمم نسبی", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b222", "exam": 9, "subject": "ریاضی", "grade": "مشترک", "title": "کاربرد مشتق اکسترمم های نسبی", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b223", "exam": 10, "subject": "ریاضی", "grade": "مشترک", "title": "کاربرد مشتق اکسترمم‌های مطلق", "isReview": false, "priority": "important", "avgQ": "۳ سوال", "note": "مشتق و مثلثات؛ بخش‌های پایه و آهنگ تغییر/مماس بسیار پربازده‌اند."}, {"id": "b224", "exam": 10, "subject": "ریاضی", "grade": "مشترک", "title": "کاربرد مشتق بهینه سازی", "isReview": false, "priority": "optional", "avgQ": "۱ سوال", "note": "بهینه‌سازی و هندسه پایه برای دیرشروع‌ها قابل حذف است."}, {"id": "b225", "exam": 10, "subject": "ریاضی", "grade": "مشترک", "title": "شمارش", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b226", "exam": 10, "subject": "ریاضی", "grade": "مشترک", "title": "جایگشت", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b227", "exam": 10, "subject": "ریاضی", "grade": "مشترک", "title": "ترکیب", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b228", "exam": 11, "subject": "ریاضی", "grade": "مشترک", "title": "احتمال تا سر قوانین احتمال", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b229", "exam": 11, "subject": "ریاضی", "grade": "مشترک", "title": "قوانین احتمال و احتمال شرطی", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b230", "exam": 11, "subject": "ریاضی", "grade": "مشترک", "title": "پیشامدهای مستقل", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}, {"id": "b231", "exam": 11, "subject": "ریاضی", "grade": "مشترک", "title": "احتمال کل", "isReview": false, "priority": "gold", "avgQ": "۲ تا ۴ سوال", "note": "مبحث طلایی ریاضی تجربی (تابع، حد، آمار و احتمال، معادله، دنباله، نمایی/لگاریتم، خط و دایره)."}];
+    BUDGET.push(...[{"id": "d11_b1", "exam": 6.5, "subject": "زیست", "grade": "دهم", "title": "تست زماندار زیست دهم فصل ۱ (دنیای زنده)", "quickScanTitle": "تورق سریع زیست دهم فصل ۱ (دنیای زنده)", "needsQuickScan": true, "reqTestParts": 3, "isReview": false, "priority": "important", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۱ پارت تورق سریع + ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_b2", "exam": 6.5, "subject": "زیست", "grade": "دهم", "title": "تست زماندار زیست دهم فصل ۲ (گوارش)", "quickScanTitle": "تورق سریع زیست دهم فصل ۲ (گوارش)", "needsQuickScan": true, "reqTestParts": 3, "isReview": false, "priority": "gold", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۱ پارت تورق سریع + ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_b3", "exam": 6.5, "subject": "زیست", "grade": "دهم", "title": "تست زماندار زیست دهم فصل ۳ (تبادلات گازی)", "quickScanTitle": "تورق سریع زیست دهم فصل ۳ (تبادلات گازی)", "needsQuickScan": true, "reqTestParts": 3, "isReview": false, "priority": "gold", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۱ پارت تورق سریع + ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_b4", "exam": 6.5, "subject": "زیست", "grade": "دهم", "title": "تست زماندار زیست دهم فصل ۴ (گردش مواد)", "quickScanTitle": "تورق سریع زیست دهم فصل ۴ (گردش مواد)", "needsQuickScan": true, "reqTestParts": 3, "isReview": false, "priority": "gold", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۱ پارت تورق سریع + ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_b5", "exam": 6.5, "subject": "زیست", "grade": "دهم", "title": "تست زماندار زیست دهم فصل ۵ (تنظیم اسمزی)", "quickScanTitle": "تورق سریع زیست دهم فصل ۵ (تنظیم اسمزی)", "needsQuickScan": true, "reqTestParts": 3, "isReview": false, "priority": "important", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۱ پارت تورق سریع + ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_b6", "exam": 6.5, "subject": "زیست", "grade": "دهم", "title": "تست زماندار زیست دهم فصل ۶ (از یاخته تا گیاه)", "quickScanTitle": "تورق سریع زیست دهم فصل ۶ (از یاخته تا گیاه)", "needsQuickScan": true, "reqTestParts": 3, "isReview": false, "priority": "optional", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۱ پارت تورق سریع + ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_b7", "exam": 6.5, "subject": "زیست", "grade": "دهم", "title": "تست زماندار زیست دهم فصل ۷ (جذب و انتقال در گیاهان)", "quickScanTitle": "تورق سریع زیست دهم فصل ۷ (جذب و انتقال در گیاهان)", "needsQuickScan": true, "reqTestParts": 3, "isReview": false, "priority": "optional", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۱ پارت تورق سریع + ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_c1", "exam": 6.5, "subject": "شیمی", "grade": "دهم", "title": "تست زماندار شیمی دهم فصل ۱ (کیهان)", "quickScanTitle": "تورق سریع شیمی دهم فصل ۱ (کیهان)", "needsQuickScan": true, "reqTestParts": 3, "isReview": false, "priority": "gold", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۱ پارت تورق سریع + ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_c2", "exam": 6.5, "subject": "شیمی", "grade": "دهم", "title": "تست زماندار شیمی دهم فصل ۲ (ردپای گازها)", "quickScanTitle": "تورق سریع شیمی دهم فصل ۲ (ردپای گازها)", "needsQuickScan": true, "reqTestParts": 3, "isReview": false, "priority": "optional", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۱ پارت تورق سریع + ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_c3", "exam": 6.5, "subject": "شیمی", "grade": "دهم", "title": "تست زماندار شیمی دهم فصل ۳ (آب، آهنگ زندگی)", "quickScanTitle": "تورق سریع شیمی دهم فصل ۳ (آب، آهنگ زندگی)", "needsQuickScan": true, "reqTestParts": 3, "isReview": false, "priority": "gold", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۱ پارت تورق سریع + ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_p1", "exam": 6.5, "subject": "فیزیک", "grade": "دهم", "title": "تست زماندار فیزیک دهم فصل ۱ (فیزیک و اندازه‌گیری)", "needsQuickScan": false, "reqTestParts": 3, "isReview": true, "priority": "gold", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_p2", "exam": 6.5, "subject": "فیزیک", "grade": "دهم", "title": "تست زماندار فیزیک دهم فصل ۲ (ویژگی‌های فیزیکی مواد)", "needsQuickScan": false, "reqTestParts": 3, "isReview": true, "priority": "gold", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_p3", "exam": 6.5, "subject": "فیزیک", "grade": "دهم", "title": "تست زماندار فیزیک دهم فصل ۳ (کار، انرژی و توان)", "needsQuickScan": false, "reqTestParts": 3, "isReview": true, "priority": "gold", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_p4", "exam": 6.5, "subject": "فیزیک", "grade": "دهم", "title": "تست زماندار فیزیک دهم فصل ۴ (دما و گرما)", "needsQuickScan": false, "reqTestParts": 3, "isReview": true, "priority": "gold", "avgQ": "مرور دهم", "note": "آزمون هدیه ۱۱ دی: ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_m1", "exam": 6.5, "subject": "ریاضی", "grade": "پایه", "title": "تست زماندار معادله، نامعادله و تعیین علامت", "needsQuickScan": false, "reqTestParts": 3, "isReview": true, "priority": "gold", "avgQ": "مرور پایه", "note": "آزمون هدیه ۱۱ دی: ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_m2", "exam": 6.5, "subject": "ریاضی", "grade": "پایه", "title": "تست زماندار تابع و معادله درجه ۲", "needsQuickScan": false, "reqTestParts": 3, "isReview": true, "priority": "gold", "avgQ": "مرور پایه", "note": "آزمون هدیه ۱۱ دی: ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_m3", "exam": 6.5, "subject": "ریاضی", "grade": "پایه", "title": "تست زماندار توان‌های گویا و عبارت‌های جبری", "needsQuickScan": false, "reqTestParts": 3, "isReview": true, "priority": "gold", "avgQ": "مرور پایه", "note": "آزمون هدیه ۱۱ دی: ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_m4", "exam": 6.5, "subject": "ریاضی", "grade": "پایه", "title": "تست زماندار توابع نمایی و لگاریتمی", "needsQuickScan": false, "reqTestParts": 3, "isReview": true, "priority": "gold", "avgQ": "مرور پایه", "note": "آزمون هدیه ۱۱ دی: ۳ پارت تست زماندار برای سبز شدن."}, {"id": "d11_m5", "exam": 6.5, "subject": "ریاضی", "grade": "پایه", "title": "تست زماندار مجموعه، الگو و دنباله", "needsQuickScan": false, "reqTestParts": 3, "isReview": true, "priority": "gold", "avgQ": "مرور پایه", "note": "آزمون هدیه ۱۱ دی: ۳ پارت تست زماندار برای سبز شدن."}, {"id": "cn_b_animal", "exam": 0, "chatrOnly": true, "subject": "زیست", "grade": "جامع", "title": "جامع مباحث جانوری زیست", "isReview": true, "priority": "gold", "avgQ": "۴ تا ۶ سوال", "note": "چتر نجات مرحله ۱۱: جمع‌بندی جانوری دهم تا دوازدهم."}, {"id": "cn_c_h10", "exam": 0, "chatrOnly": true, "subject": "شیمی", "grade": "دهم", "title": "مرور حفظیات شیمی دهم", "isReview": true, "priority": "gold", "avgQ": "مرور", "note": "چتر نجات مرحله ۷: مرور حفظیات و مفاهیم دهم."}, {"id": "cn_c_m10", "exam": 0, "chatrOnly": true, "subject": "شیمی", "grade": "دهم", "title": "مرور مسائل شیمی دهم", "isReview": true, "priority": "gold", "avgQ": "مرور", "note": "چتر نجات مرحله ۸: مرور مسائل استوکیومتری و غلظت دهم."}, {"id": "cn_c_h11", "exam": 0, "chatrOnly": true, "subject": "شیمی", "grade": "یازدهم", "title": "مرور حفظیات شیمی یازدهم", "isReview": true, "priority": "gold", "avgQ": "مرور", "note": "چتر نجات مرحله ۱۰: مرور حفظیات شیمی یازدهم."}, {"id": "cn_c_m11", "exam": 0, "chatrOnly": true, "subject": "شیمی", "grade": "یازدهم", "title": "مرور مسائل شیمی یازدهم", "isReview": true, "priority": "gold", "avgQ": "مرور", "note": "چتر نجات مرحله ۱۱: مرور مسائل شیمی یازدهم."}, {"id": "cn_12_b", "exam": 0, "chatrOnly": true, "subject": "زیست", "grade": "دوازدهم", "title": "جمع‌بندی جامع زیست دوازدهم", "isReview": true, "priority": "gold", "avgQ": "۱۷ سوال", "note": "چتر نجات مرحله ۱۲ (۲۴ اردیبهشت): جامع پایه دوازدهم."}, {"id": "cn_12_p", "exam": 0, "chatrOnly": true, "subject": "فیزیک", "grade": "دوازدهم", "title": "جمع‌بندی جامع فیزیک دوازدهم", "isReview": true, "priority": "gold", "avgQ": "۱۵ سوال", "note": "چتر نجات مرحله ۱۲ (۲۴ اردیبهشت): جامع پایه دوازدهم."}, {"id": "cn_12_c", "exam": 0, "chatrOnly": true, "subject": "شیمی", "grade": "دوازدهم", "title": "جمع‌بندی جامع شیمی دوازدهم", "isReview": true, "priority": "gold", "avgQ": "۱۲ سوال", "note": "چتر نجات مرحله ۱۲ (۲۴ اردیبهشت): جامع پایه دوازدهم."}, {"id": "cn_12_m", "exam": 0, "chatrOnly": true, "subject": "ریاضی", "grade": "دوازدهم", "title": "جمع‌بندی جامع ریاضی دوازدهم", "isReview": true, "priority": "gold", "avgQ": "۱۳ سوال", "note": "چتر نجات مرحله ۱۲ (۲۴ اردیبهشت): جامع پایه دوازدهم."}, {"id": "cn_13_b", "exam": 0, "chatrOnly": true, "subject": "زیست", "grade": "جامع", "title": "آزمون جامع 1 — مرور و تست زماندار زیست", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 13 (۲۱ خرداد): آزمون جامع اول (مباحث رایج و پرتکرار کنکور)"}, {"id": "cn_13_p", "exam": 0, "chatrOnly": true, "subject": "فیزیک", "grade": "جامع", "title": "آزمون جامع 1 — مرور و تست زماندار فیزیک", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 13 (۲۱ خرداد): آزمون جامع اول (مباحث رایج و پرتکرار کنکور)"}, {"id": "cn_13_c", "exam": 0, "chatrOnly": true, "subject": "شیمی", "grade": "جامع", "title": "آزمون جامع 1 — مرور و تست زماندار شیمی", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 13 (۲۱ خرداد): آزمون جامع اول (مباحث رایج و پرتکرار کنکور)"}, {"id": "cn_13_m", "exam": 0, "chatrOnly": true, "subject": "ریاضی", "grade": "جامع", "title": "آزمون جامع 1 — مرور و تست زماندار ریاضی", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 13 (۲۱ خرداد): آزمون جامع اول (مباحث رایج و پرتکرار کنکور)"}, {"id": "cn_14_b", "exam": 0, "chatrOnly": true, "subject": "زیست", "grade": "جامع", "title": "آزمون جامع 2 — مرور و تست زماندار زیست", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 14 (۲۸ خرداد): آزمون جامع دوم (استاندارد کنکور سال‌های اخیر)"}, {"id": "cn_14_p", "exam": 0, "chatrOnly": true, "subject": "فیزیک", "grade": "جامع", "title": "آزمون جامع 2 — مرور و تست زماندار فیزیک", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 14 (۲۸ خرداد): آزمون جامع دوم (استاندارد کنکور سال‌های اخیر)"}, {"id": "cn_14_c", "exam": 0, "chatrOnly": true, "subject": "شیمی", "grade": "جامع", "title": "آزمون جامع 2 — مرور و تست زماندار شیمی", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 14 (۲۸ خرداد): آزمون جامع دوم (استاندارد کنکور سال‌های اخیر)"}, {"id": "cn_14_m", "exam": 0, "chatrOnly": true, "subject": "ریاضی", "grade": "جامع", "title": "آزمون جامع 2 — مرور و تست زماندار ریاضی", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 14 (۲۸ خرداد): آزمون جامع دوم (استاندارد کنکور سال‌های اخیر)"}, {"id": "cn_15_b", "exam": 0, "chatrOnly": true, "subject": "زیست", "grade": "جامع", "title": "آزمون جامع 3 — مرور و تست زماندار زیست", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 15 (۴ تیر): آزمون جامع سوم (شبیه‌ساز و پیش‌بینی کنکور)"}, {"id": "cn_15_p", "exam": 0, "chatrOnly": true, "subject": "فیزیک", "grade": "جامع", "title": "آزمون جامع 3 — مرور و تست زماندار فیزیک", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 15 (۴ تیر): آزمون جامع سوم (شبیه‌ساز و پیش‌بینی کنکور)"}, {"id": "cn_15_c", "exam": 0, "chatrOnly": true, "subject": "شیمی", "grade": "جامع", "title": "آزمون جامع 3 — مرور و تست زماندار شیمی", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 15 (۴ تیر): آزمون جامع سوم (شبیه‌ساز و پیش‌بینی کنکور)"}, {"id": "cn_15_m", "exam": 0, "chatrOnly": true, "subject": "ریاضی", "grade": "جامع", "title": "آزمون جامع 3 — مرور و تست زماندار ریاضی", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 15 (۴ تیر): آزمون جامع سوم (شبیه‌ساز و پیش‌بینی کنکور)"}, {"id": "cn_16_b", "exam": 0, "chatrOnly": true, "subject": "زیست", "grade": "جامع", "title": "آزمون جامع 4 — مرور و تست زماندار زیست", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 16 (تاریخ متعاقباً اعلام می‌شود): آزمون جامع چهارم (شبیه‌ساز کنکور دشوار)"}, {"id": "cn_16_p", "exam": 0, "chatrOnly": true, "subject": "فیزیک", "grade": "جامع", "title": "آزمون جامع 4 — مرور و تست زماندار فیزیک", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 16 (تاریخ متعاقباً اعلام می‌شود): آزمون جامع چهارم (شبیه‌ساز کنکور دشوار)"}, {"id": "cn_16_c", "exam": 0, "chatrOnly": true, "subject": "شیمی", "grade": "جامع", "title": "آزمون جامع 4 — مرور و تست زماندار شیمی", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 16 (تاریخ متعاقباً اعلام می‌شود): آزمون جامع چهارم (شبیه‌ساز کنکور دشوار)"}, {"id": "cn_16_m", "exam": 0, "chatrOnly": true, "subject": "ریاضی", "grade": "جامع", "title": "آزمون جامع 4 — مرور و تست زماندار ریاضی", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 16 (تاریخ متعاقباً اعلام می‌شود): آزمون جامع چهارم (شبیه‌ساز کنکور دشوار)"}, {"id": "cn_17_b", "exam": 0, "chatrOnly": true, "subject": "زیست", "grade": "جامع", "title": "آزمون جامع 5 — مرور و تست زماندار زیست", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 17 (تاریخ متعاقباً اعلام می‌شود): آزمون جامع پنجم (شبیه‌ساز کنکور دشوار)"}, {"id": "cn_17_p", "exam": 0, "chatrOnly": true, "subject": "فیزیک", "grade": "جامع", "title": "آزمون جامع 5 — مرور و تست زماندار فیزیک", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 17 (تاریخ متعاقباً اعلام می‌شود): آزمون جامع پنجم (شبیه‌ساز کنکور دشوار)"}, {"id": "cn_17_c", "exam": 0, "chatrOnly": true, "subject": "شیمی", "grade": "جامع", "title": "آزمون جامع 5 — مرور و تست زماندار شیمی", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 17 (تاریخ متعاقباً اعلام می‌شود): آزمون جامع پنجم (شبیه‌ساز کنکور دشوار)"}, {"id": "cn_17_m", "exam": 0, "chatrOnly": true, "subject": "ریاضی", "grade": "جامع", "title": "آزمون جامع 5 — مرور و تست زماندار ریاضی", "isReview": true, "priority": "gold", "avgQ": "جامع کنکور", "note": "چتر نجات مرحله 17 (تاریخ متعاقباً اعلام می‌شود): آزمون جامع پنجم (شبیه‌ساز کنکور دشوار)"}]);
+    const CHATR_NEJAT_STAGES = [{"num": 1, "title": "مرحله ۱", "date": "۲۰ آذر", "pct": 9, "desc": "نقطه صفر؛ مباحث پایه‌ای مهم دهم", "topicIds": ["b001", "b002", "b003", "b004", "b005", "b084", "b085", "b086", "b087", "b088", "b129", "b130", "b132", "b133", "b177", "b178", "b183", "b184", "b185", "b186", "b193", "b194"]}, {"num": 2, "title": "مرحله ۲", "date": "۴ دی", "pct": 18, "desc": "شروع دوازدهم + مرور مباحث پایه‌ای", "topicIds": ["b046", "b047", "b048", "b001", "b002", "b003", "b004", "b005", "b006", "b007", "b008", "b089", "b090", "b091", "b106", "b108", "b134", "b135", "b136", "b179", "b180", "b191", "b192"]}, {"num": 3, "title": "مرحله ۳", "date": "۱۸ دی", "pct": 27, "desc": "تمرکز بر پیشروی نیم‌سال اول دوازدهم", "topicIds": ["b046", "b047", "b048", "b051", "b052", "b053", "b092", "b093", "b110", "b156", "b160", "b162", "b165", "b179", "b180", "b181", "b182"]}, {"num": 4, "title": "مرحله ۴", "date": "۹ بهمن", "pct": 36, "desc": "پیشروی دوازدهم + مرور منظم دهم", "topicIds": ["b051", "b052", "b053", "b055", "b059", "b006", "b007", "b008", "b009", "b010", "b011", "b012", "b084", "b085", "b086", "b087", "b088", "b089", "b090", "b091", "b092", "b093", "b094", "b095", "b112", "b137", "b138", "b139", "b187", "b188"]}, {"num": 5, "title": "مرحله ۵", "date": "۲۳ بهمن", "pct": 45, "desc": "ادامه پیشروی دوازدهم + شروع یازدهم", "topicIds": ["b055", "b059", "b061", "b062", "b063", "b009", "b010", "b011", "b012", "b013", "b014", "b015", "b096", "b097", "b098", "b112", "b114", "b140", "b141", "b142", "b143", "b187", "b188", "b189", "b190"]}, {"num": 6, "title": "مرحله ۶", "date": "۷ اسفند", "pct": 54, "desc": "شروع نیم‌سال دوم دوازدهم + یازدهم", "topicIds": ["b061", "b062", "b063", "b068", "b069", "b072", "b022", "b023", "b024", "b025", "b026", "b106", "b108", "b110", "b112", "b114", "b116", "b148", "b149", "b150", "b151", "b198", "b199", "b200", "b201", "b202", "b203"]}, {"num": 7, "title": "مرحله ۷", "date": "۲۱ اسفند", "pct": 63, "desc": "پیشروی مباحث مهم پایه و دوازدهم", "topicIds": ["b068", "b069", "b072", "b073", "b075", "b076", "b016", "b017", "b018", "b019", "b020", "b021", "b099", "b100", "b119", "b120", "b152", "b153", "b154", "b155", "cn_c_h10", "b207", "b208", "b209", "b212", "b213"]}, {"num": 8, "title": "مرحله ۸", "date": "۶ فروردین", "pct": 72, "desc": "جمع‌بندی نیم‌اول یازدهم + دوازدهم", "topicIds": ["b022", "b023", "b024", "b025", "b026", "b027", "b028", "b029", "b030", "b099", "b100", "b101", "b119", "b120", "b122", "b124", "b166", "b168", "b169", "b171", "cn_c_m10", "b221", "b222", "b223", "b224"]}, {"num": 9, "title": "مرحله ۹", "date": "۲۰ فروردین", "pct": 81, "desc": "نیم‌دوم یازدهم + جامع حد و مشتق و شیمی نیم‌اول", "topicIds": ["b031", "b032", "b033", "b034", "b035", "b036", "b037", "b038", "b039", "b040", "b102", "b103", "b122", "b124", "b126", "b150", "b151", "b152", "b153", "b154", "b155", "b156", "b160", "b162", "b165", "b198", "b199", "b200", "b201", "b202", "b203", "b207", "b208", "b209", "b212", "b213", "b221", "b222", "b223", "b224"]}, {"num": 10, "title": "مرحله ۱۰", "date": "۳ اردیبهشت", "pct": 90, "desc": "مباحث پایانی دوازدهم و یازدهم", "topicIds": ["b077", "b078", "b079", "b041", "b042", "b043", "b044", "b045", "b016", "b017", "b018", "b019", "b020", "b021", "b104", "b105", "b127", "b144", "b145", "b146", "b147", "cn_c_h11", "b195", "b196", "b214", "b215", "b216", "b217", "b218", "b219", "b220"]}, {"num": 11, "title": "مرحله ۱۱", "date": "۱۷ اردیبهشت", "pct": 99, "desc": "آخرین مباحث پایانی + مرور ترکیبی", "topicIds": ["b080", "b081", "b082", "cn_b_animal", "b096", "b097", "b098", "b099", "b100", "b101", "b102", "b103", "b104", "b105", "b127", "b128", "b172", "b175", "b176", "cn_c_m11", "b205", "b206", "b225", "b226", "b227", "b228", "b229", "b230", "b231"]}, {"num": 12, "title": "مرحله ۱۲", "date": "۲۴ اردیبهشت", "pct": 100, "desc": "جمع‌بندی جامع پایه دوازدهم و آمادگی نهایی", "topicIds": ["cn_12_b", "cn_12_p", "cn_12_c", "cn_12_m"]}, {"num": 13, "title": "مرحله ۱۳ (جامع ۱)", "date": "۲۱ خرداد", "pct": 100, "desc": "آزمون جامع اول؛ مباحث رایج و پرتکرار کنکور", "topicIds": ["cn_13_b", "cn_13_p", "cn_13_c", "cn_13_m"]}, {"num": 14, "title": "مرحله ۱۴ (جامع ۲)", "date": "۲۸ خرداد", "pct": 100, "desc": "آزمون جامع دوم؛ استاندارد کنکور سال‌های اخیر", "topicIds": ["cn_14_b", "cn_14_p", "cn_14_c", "cn_14_m"]}, {"num": 15, "title": "مرحله ۱۵ (جامع ۳)", "date": "۴ تیر", "pct": 100, "desc": "آزمون جامع سوم؛ شبیه‌ساز و پیش‌بینی کنکور سراسری", "topicIds": ["cn_15_b", "cn_15_p", "cn_15_c", "cn_15_m"]}, {"num": 16, "title": "مرحله ۱۶ (جامع ۴)", "date": "متعاقباً اعلام می‌شود", "pct": 100, "desc": "آزمون جامع چهارم؛ شبیه‌ساز کنکور دشوار", "topicIds": ["cn_16_b", "cn_16_p", "cn_16_c", "cn_16_m"]}, {"num": 17, "title": "مرحله ۱۷ (جامع ۵)", "date": "متعاقباً اعلام می‌شود", "pct": 100, "desc": "آزمون جامع پنجم؛ شبیه‌ساز کنکور دشوار", "topicIds": ["cn_17_b", "cn_17_p", "cn_17_c", "cn_17_m"]}];
+    function getStudentTrack(st) { if (st.planTrack) return st.planTrack; return (st.roadmap && st.roadmap.active && st.roadmap.blocks && st.roadmap.blocks.length) ? "custom" : "maz"; }
+    function getChatrStageObj(num) { return CHATR_NEJAT_STAGES.find(s => s.num === Number(num)) || CHATR_NEJAT_STAGES[0]; }
     const GENERAL_26W = [{"week": 1, "days": ["ادبیات درس 1 (مطالعه)", "دینی درس 1 (مطالعه و آیات)", "زبان درس 1: مطالعه گرامر", "ادبیات درس 1 (سوال تشریحی)", "دینی درس 1 (سوال تشریحی)", "عربی درس 1: مطالعه قواعد", "عربی درس 1: تمرین تشریحی قواعد"], "vocab": "لغات پایه (پارت 1 از ۶) — ۱۵ دقیقه قبل خواب"}, {"week": 2, "days": ["ادبیات درس 2 (مطالعه)", "دینی درس 2 (مطالعه و آیات)", "زبان درس 1: تمرین تشریحی", "ادبیات درس 2 (سوال تشریحی)", "دینی درس 2 (سوال تشریحی)", "عربی درس 1: لغت و ترجمه", "زبان درس 1: مرور و ریدینگ"], "vocab": "لغات پایه (پارت 2 از ۶) — ۱۵ دقیقه قبل خواب"}, {"week": 3, "days": ["ادبیات درس 3 (مطالعه)", "دینی درس 3 (مطالعه و آیات)", "زبان درس 2: مطالعه گرامر", "ادبیات درس 3 (سوال تشریحی)", "دینی درس 3 (سوال تشریحی)", "عربی درس 1: تمرین تشریحی ترجمه", "عربی درس 1: مرور کامل درس"], "vocab": "لغات پایه (پارت 3 از ۶) — ۱۵ دقیقه قبل خواب"}, {"week": 4, "days": ["ادبیات درس 4 (مطالعه)", "دینی درس 4 (مطالعه و آیات)", "زبان درس 2: تمرین تشریحی", "ادبیات درس 4 (سوال تشریحی)", "دینی درس 4 (سوال تشریحی)", "عربی درس 2: مطالعه قواعد", "زبان درس 2: مرور و ریدینگ"], "vocab": "لغات پایه (پارت 4 از ۶) — ۱۵ دقیقه قبل خواب"}, {"week": 5, "days": ["ادبیات درس 5 (مطالعه)", "دینی درس 5 (مطالعه و آیات)", "زبان درس 3: مطالعه گرامر", "ادبیات درس 5 (سوال تشریحی)", "دینی درس 5 (سوال تشریحی)", "عربی درس 2: تمرین تشریحی قواعد", "عربی درس 2: لغت و ترجمه"], "vocab": "لغات پایه (پارت 5 از ۶) — ۱۵ دقیقه قبل خواب"}, {"week": 6, "days": ["ادبیات درس 6 (مطالعه)", "مرور جامع دینی درس ۱ تا ۵", "زبان درس 3: تمرین تشریحی", "ادبیات درس 6 (سوال تشریحی)", "دینی درس 6 (مطالعه و آیات)", "عربی درس 2: تمرین تشریحی ترجمه", "زبان درس 3: مرور و ریدینگ"], "vocab": "لغات پایه (پارت 6 از ۶) — ۱۵ دقیقه قبل خواب"}, {"week": 7, "days": ["ادبیات درس 7 (مطالعه)", "دینی درس 6 (سوال تشریحی)", "مرور جامع زبان ۱ (کل کتاب)", "ادبیات درس 7 (سوال تشریحی)", "دینی درس 7 (مطالعه و آیات)", "عربی درس 2: مرور کامل درس", "عربی درس 3: مطالعه قواعد"], "vocab": "لغات زبان درس 1 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 8, "days": ["ادبیات درس 8 (مطالعه)", "دینی درس 7 (سوال تشریحی)", "مرور جامع زبان ۲ (نمونه‌سوال نهایی)", "ادبیات درس 8 (سوال تشریحی)", "دینی درس 8 (مطالعه و آیات)", "عربی درس 3: تمرین تشریحی قواعد", "مرور نهایی زبان (جمعه زوج)"], "vocab": "لغات زبان درس 2 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 9, "days": ["ادبیات درس 9 (مطالعه)", "دینی درس 8 (سوال تشریحی)", "مرور و نمونه‌سوال نهایی زبان", "ادبیات درس 9 (سوال تشریحی)", "دینی درس 9 (مطالعه و آیات)", "عربی درس 3: لغت و ترجمه", "عربی درس 3: تمرین تشریحی ترجمه"], "vocab": "لغات زبان درس 3 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 10, "days": ["مرور جامع ادبیات درس ۱ تا ۹", "دینی درس 9 (سوال تشریحی)", "مرور و نمونه‌سوال نهایی زبان", "ادبیات درس 10 (مطالعه)", "دینی درس 10 (مطالعه و آیات)", "عربی درس 3: مرور کامل درس", "مرور نهایی زبان (جمعه زوج)"], "vocab": "لغات زبان درس 1 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 11, "days": ["ادبیات درس 10 (سوال تشریحی)", "دینی درس 10 (سوال تشریحی)", "مرور و نمونه‌سوال نهایی زبان", "ادبیات درس 11 (مطالعه)", "مرور جامع دینی درس ۶ تا ۱۰", "عربی درس 4: مطالعه قواعد", "عربی درس 4: تمرین تشریحی قواعد"], "vocab": "لغات زبان درس 2 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 12, "days": ["ادبیات درس 11 (سوال تشریحی)", "مرور کل دینی ۱ (نهایی)", "مرور و نمونه‌سوال نهایی زبان", "ادبیات درس 12 (مطالعه)", "مرور کل دینی ۲ (نهایی)", "عربی درس 4: لغت و ترجمه", "مرور نهایی زبان (جمعه زوج)"], "vocab": "لغات زبان درس 3 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 13, "days": ["ادبیات درس 12 (سوال تشریحی)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "ادبیات درس 13 (مطالعه)", "مرور و نمونه‌سوال نهایی دینی", "عربی درس 4: تمرین تشریحی ترجمه", "عربی درس 4: مرور کامل درس"], "vocab": "لغات زبان درس 1 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 14, "days": ["ادبیات درس 13 (سوال تشریحی)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "ادبیات درس 14 (مطالعه)", "مرور و نمونه‌سوال نهایی دینی", "مرور جامع عربی ۱", "مرور نهایی زبان (جمعه زوج)"], "vocab": "لغات زبان درس 2 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 15, "days": ["ادبیات درس 14 (سوال تشریحی)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "ادبیات درس 15 (مطالعه)", "مرور و نمونه‌سوال نهایی دینی", "مرور جامع عربی ۲ (شبیه‌ساز نهایی)", "مرور نهایی عربی (جمعه فرد)"], "vocab": "لغات زبان درس 3 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 16, "days": ["ادبیات درس 15 (سوال تشریحی)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "ادبیات درس 16 (مطالعه)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی عربی", "مرور نهایی زبان (جمعه زوج)"], "vocab": "لغات زبان درس 1 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 17, "days": ["ادبیات درس 16 (سوال تشریحی)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "ادبیات درس 17 (مطالعه)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی عربی", "مرور نهایی عربی (جمعه فرد)"], "vocab": "لغات زبان درس 2 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 18, "days": ["ادبیات درس 17 (سوال تشریحی)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "ادبیات درس 18 (مطالعه)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی عربی", "مرور نهایی زبان (جمعه زوج)"], "vocab": "لغات زبان درس 3 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 19, "days": ["ادبیات درس 18 (سوال تشریحی)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "مرور جامع ادبیات درس ۱۰ تا ۱۸", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی عربی", "مرور نهایی عربی (جمعه فرد)"], "vocab": "لغات زبان درس 1 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 20, "days": ["مرور کل ادبیات ۱ (نمونه‌سوال نهایی)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "مرور کل ادبیات ۲ (شبیه‌ساز نهایی)", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی عربی", "مرور نهایی زبان (جمعه زوج)"], "vocab": "لغات زبان درس 2 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 21, "days": ["مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی عربی", "مرور نهایی عربی (جمعه فرد)"], "vocab": "لغات زبان درس 3 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 22, "days": ["مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی عربی", "مرور نهایی زبان (جمعه زوج)"], "vocab": "لغات زبان درس 1 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 23, "days": ["مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی عربی", "مرور نهایی عربی (جمعه فرد)"], "vocab": "لغات زبان درس 2 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 24, "days": ["مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی عربی", "مرور نهایی زبان (جمعه زوج)"], "vocab": "لغات زبان درس 3 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 25, "days": ["مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی عربی", "مرور نهایی عربی (جمعه فرد)"], "vocab": "لغات زبان درس 1 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}, {"week": 26, "days": ["مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی زبان", "مرور و نمونه‌سوال نهایی ادبیات", "مرور و نمونه‌سوال نهایی دینی", "مرور و نمونه‌سوال نهایی عربی", "مرور نهایی زبان (جمعه زوج)"], "vocab": "لغات زبان درس 2 (مرور فاصله‌دار) — ۱۵ دقیقه قبل خواب"}];
     const DEFAULT_TAGS = [{"id": "perfectionism", "name": "کمال‌گرایی و تفکر همه یا هیچ", "axis": "مسائل ذهنی، انگیزشی و روانشناختی", "challenges": ["تختت رو عمداً نصفه‌نیمه مرتب کن و دست نزن.", "یک یادداشت کوتاه با خط شلخته بنویس و پاکش نکن.", "یک کار روزمره رو با کیفیت ۷۰ درصد تموم کن و رهاش کن.", "برای انتخاب لباس فقط دو گزینه در نظر بگیر و زیر یک دقیقه انتخاب کن.", "یک پیام معمولی رو فقط یک بار بخون و بدون ویرایش دوباره بفرست.", "سه وسیله روی میزت رو مرتب کن و باقی میز رو به حال خودش بذار.", "یک عکس معمولی از خودت بگیر و به خاطر نقص‌های کوچیک پاکش نکن.", "برای درست کردن یک نوشیدنی ساده دنبال بهترین دستور ممکن نگرد.", "یک کار کوچک رو با تایمر سه‌دقیقه‌ای انجام بده و با زنگ تایمر متوقف شو.", "امروز یک اشتباه کوچک و بی‌ضرر رو بدون تلاش برای جبران فوری بپذیر."]}, {"id": "study_obsession", "name": "وسواس مطالعه و نیاز به اطمینان کامل", "axis": "مشکلات یادگیری و روش مطالعه", "challenges": ["یک صفحه متن غیردرسی رو بدون برگشتن به خط قبل بخون.", "میزت رو کمی نامرتب بذار و تا آخر امروز مرتبش نکن.", "فقط یک رنگ خودکار روی میزت بذار و سراغ رنگ‌های دیگه نرو.", "یک پیام رو بعد از نوشتن فقط یک بار بررسی کن و بفرست.", "بعد از گذاشتن یک وسیله سر جاش دوباره برنگرد و جاش رو چک نکن.", "سه نکته از یک موضوع رو بدون پاک‌کردن و بازنویسی یادداشت کن.", "برای نوشتن یک یادداشت کوتاه از خط‌کش یا ابزارهای مرتب‌سازی استفاده نکن.", "یک فایل رو با اولین اسم قابل‌قبول ذخیره کن و اسمش رو تغییر نده.", "برای یک کار معمولی فقط یک بار دستورالعملش رو بخون و شروع کن.", "بعد از تموم‌کردن یک کار کوچک عمداً دوباره بررسیش نکن."]}, {"id": "procrastination", "name": "اهمال‌کاری و سختی شروع", "axis": "برنامه‌ریزی، اجرا و مدیریت زمان", "challenges": ["با قانون پنج ثانیه از تخت بلند شو و دوباره دراز نکش.", "ظرف روی میزت رو ظرف ۳۰ ثانیه به آشپزخونه ببر.", "کتاب یا دفتر کار بعدی رو فقط برای دو دقیقه باز کن.", "یک کار عقب‌افتاده دو دقیقه‌ای رو همین الان انجام بده.", "کفش‌هات رو بپوش و فقط تا جلوی در برو.", "فقط سه وسیله رو از روی زمین جمع کن.", "پیامی رو که مدتیه باید بفرستی با یک جمله کوتاه شروع کن و بفرست.", "برای شروع یک کار سخت فقط تایمر دو دقیقه‌ای بذار.", "وسیله موردنیازت برای کار بعدی رو همین الان آماده کن.", "قبل از اینکه دوباره بشینی فقط یک کار خیلی کوچک رو سرپا انجام بده."]}, {"id": "social_comparison", "name": "مقایسه و فشار بیرونی", "axis": "مسائل ذهنی، انگیزشی و روانشناختی", "challenges": ["برای پنج دقیقه صفحه‌ای رو که باهاش خودت رو مقایسه می‌کنی بی‌صدا کن.", "صبح جلوی آینه یک کار خوب دیروزت رو با صدای بلند بگو.", "امروز برای پنج دقیقه از هیچ‌کس درباره ساعت مطالعه یا ترازش سؤال نکن.", "یک صفحه مقایسه‌برانگیز رو از صفحه اصلی گوشیت بردار.", "یک پیشرفت کوچیک خودت رو نسبت به هفته قبل یادداشت کن.", "وقتی خودت رو با کسی مقایسه کردی فقط اسم این اتفاق رو مقایسه بذار و ادامه بده.", "از یک نفر تعریف کن بدون اینکه خودت رو باهاش مقایسه کنی.", "برای پنج دقیقه تعداد دنبال‌کننده‌ها یا بازدیدهای یک صفحه رو چک نکن.", "سه ویژگی خوب خودت رو بنویس که هیچ ارتباطی با رتبه و نمره ندارن.", "یک تصمیم روزمره رو بر اساس سلیقه خودت بگیر، نه انتخاب بقیه."]}, {"id": "performance_anxiety", "name": "ترس از نتیجه و اضطراب عملکرد", "axis": "مسائل ذهنی، انگیزشی و روانشناختی", "challenges": ["دو دقیقه با ریتم راحت نفس بکش و بازدمت رو کمی طولانی‌تر کن.", "نگرانی اصلی امروزت رو در یک خط بنویس و بذار داخل کشو.", "پنج چیزی رو که همین الان اطرافت می‌بینی نام ببر.", "قبل از شروع یک کار شدت اضطرابت رو از صفر تا ده نمره بده.", "شونه‌هات رو پنج بار بالا ببر و رها کن.", "دو دقیقه بدون عجله در اتاق یا حیاط قدم بزن.", "یک نگرانی رو روی کاغذ بنویس و زیرش یک اقدام کوچک ممکن مشخص کن.", "یک موقعیت نگران‌کننده رو تصور کن و فقط اولین قدمی رو که در اون شرایط برمی‌داری بنویس.", "قبل از شروع یک کار به خودت بگو لازم نیست از نتیجه مطمئن باشم.", "برای یک دقیقه توجهت رو فقط روی تماس پاهات با زمین متمرکز کن."]}, {"id": "phone_distraction", "name": "تشتت حواس و وابستگی به موبایل", "axis": "عوامل محیطی، فردی و جسمی", "challenges": ["سه لقمه اول ناهارت رو بدون گوشی بخور.", "پنج دقیقه اول بعد از بیداری سراغ موبایل نرو.", "قبل از بازکردن هر اپلیکیشن اسم کاری رو که می‌خوای انجام بدی با خودت بگو.", "گوشیت رو برای پنج دقیقه روی حالت مزاحم نشو قرار بده.", "هنگام نوشیدن یک لیوان آب گوشی رو برعکس روی میز بذار.", "گوشیت رو برای پنج دقیقه کمی دورتر از دسترس قرار بده.", "قبل از بازکردن شبکه‌های اجتماعی سه نفس عمیق بکش.", "یک اعلان غیرضروری رو همین الان خاموش کن.", "برای پنج دقیقه یک کار ساده رو بدون چک‌کردن گوشی انجام بده.", "قبل از بازکردن قفل گوشی از خودت بپرس الان واقعاً دنبال چی هستم."]}, {"id": "sleep_energy_burnout", "name": "خواب، کمبود انرژی و فرسودگی", "axis": "عوامل محیطی، فردی و جسمی", "challenges": ["دو دقیقه کنار پنجره یا فضای باز نور طبیعی دریافت کن.", "دو دقیقه گردن و شونه‌هات رو به‌آرومی کش بده.", "همین الان یک لیوان آب بخور.", "برای دو دقیقه از صفحه نمایش فاصله بگیر و به چشم‌هات استراحت بده.", "قبل از خواب نور اتاقت رو کمی کمتر کن.", "برای یک دقیقه از جات بلند شو و به‌آرومی راه برو.", "پنج بار حرکت کششی ساده برای بازکردن قفسه سینه انجام بده.", "وسیله‌ای که برای خواب راحت‌تر لازم داری رو آماده کن.", "انرژیت رو از صفر تا ده نمره بده و یک راه ساده برای بهترشدنش انتخاب کن.", "امشب گوشی رو پنج دقیقه زودتر از زمان معمول کنار بذار."]}, {"id": "motivation_instability", "name": "نوسان انگیزه و بی‌ثباتی رفتاری", "axis": "برنامه‌ریزی، اجرا و مدیریت زمان", "challenges": ["هر روز در یک ساعت ثابت یک کار دو دقیقه‌ای انجام بده، حتی بدون حوصله.", "پارت اولت رو در ساعت مقرر فقط با دو دقیقه شروع کن.", "یک عادت خیلی کوچک رو به یک کار ثابت روزانه مثل مسواک‌زدن وصل کن.", "امروز بدون منتظر موندن برای انگیزه فقط یک کار رو شروع کن.", "یک کار کوچیک رو همین الان انجام بده و کنارش تیک بزن.", "برای روزهای بی‌حوصله نسخه دو دقیقه‌ای یک کار مهم رو مشخص کن.", "قبل از خواب فقط اولین قدم فردا رو روی کاغذ بنویس.", "یک روتین دو دقیقه‌ای برای شروع روزت انتخاب کن.", "یک کار کوچیک رو در دو روز متوالی در ساعت یکسان انجام بده.", "بعد از انجام یک کار ساده بدون توجه به کیفیتش به خودت یک تیک موفقیت بده."]}, {"id": "resource_confusion", "name": "پراکندگی منابع و دودلی در انتخاب", "axis": "منابع آموزشی و ابزارها", "challenges": ["برای هر درس فقط یک کتاب تست روی میزت بذار.", "اسم منبع اصلی هر درس رو در یک یادداشت کوتاه بنویس.", "پنج دقیقه سراغ بررسی منبع آموزشی جدید نرو.", "یک منبع اضافی رو از روی میزت بردار و در قفسه بذار.", "اگر بین دو ابزار آموزشی مرددی یکی رو انتخاب کن و تا پایان امروز تغییرش نده.", "سه معیار مهم خودت برای انتخاب یک منبع رو در یک خط بنویس.", "به جای جست‌وجوی منبع جدید، یک سؤال مشخص درباره منبع فعلیت یادداشت کن.", "فهرست منابع فعلیت رو نگاه کن و فقط یک منبع رو به عنوان اولویت مشخص کن.", "یک تب یا صفحه اضافی مربوط به مقایسه منابع رو ببند.", "برای یک انتخاب آموزشی که قبلاً انجام دادی امروز دوباره تصمیم‌گیری نکن."]}, {"id": "test_avoidance", "name": "فرار از تست و اجتناب از مواجهه با اشتباه", "axis": "مشکلات یادگیری و روش مطالعه", "challenges": ["فقط یک تست رو بدون نگرانی از نتیجه حل کن.", "یک تست قبلی رو دوباره بررسی کن و دلیل اشتباهت رو در یک خط بنویس.", "قبل از دیدن پاسخ یک تست، جواب احتمالی خودت رو حدس بزن.", "یک تست رو فقط در سه دقیقه بررسی کن و ازش عبور کن.", "یک سؤال ساده انتخاب کن و بدون نگاه‌کردن به پاسخ‌نامه حلش کن.", "در یک تست فقط دو گزینه غلط رو حذف کن، حتی اگه جواب نهایی رو ندونی.", "یک اشتباه قبلیت رو بدون سرزنش خودت با صدای بلند توضیح بده.", "یک تست رو که قبلاً ازش فرار کردی فقط برای دو دقیقه بخون.", "بعد از حل یک تست اشتباه فقط یک نکته آموزشی ازش استخراج کن.", "یک تست رو بدون درنظرگرفتن درصد و نمره فقط برای یادگیری حل کن."]}, {"id": "night_rumination", "name": "نشخوار فکری و درگیری ذهنی شبانه", "axis": "مسائل ذهنی، انگیزشی و روانشناختی", "challenges": ["فکر تکراری ذهنت رو در یک جمله بنویس و فعلاً دفتر رو ببند.", "وقتی فکری تکرار شد به خودت بگو این یک فکره، نه یک اتفاق قطعی.", "سه صدای متفاوت اطرافت رو برای یک دقیقه شناسایی کن.", "یک نگرانی رو روی کاغذ پارک کن و زمان رسیدگی بهش رو برای فردا مشخص کن.", "ده بار بازدمت رو آروم و آگاهانه انجام بده.", "برای دو دقیقه بدون تلاش برای حل مشکلات فقط به تنفست توجه کن.", "فکر تکراری امشبت رو به شکل یک عنوان کوتاه نام‌گذاری کن.", "سه چیزی رو که امروز بابتشون احساس رضایت داری یادداشت کن.", "وقتی ذهنت سراغ گذشته رفت یک کار ساده در محیط اطرافت انجام بده.", "قبل از خواب یک سؤال بی‌پاسخ ذهنت رو بنویس و به خودت اجازه بده امشب حلش نکنی."]}, {"id": "rest_guilt", "name": "احساس گناه پس از استراحت", "axis": "مسائل ذهنی، انگیزشی و روانشناختی", "challenges": ["سه دقیقه استراحت کن بدون اینکه لازم بدونی این استراحت رو توجیه کنی.", "هنگام استراحت به خودت بگو استراحت بخشی از برنامه منه.", "دو دقیقه چشم‌هات رو ببند و بدون گوشی استراحت کن.", "یک خوراکی بخور بدون اینکه هم‌زمان محتوای آموزشی ببینی.", "وقتی احساس گناه کردی فقط اسمش رو احساس گناه بذار و باهاش نجنگ.", "بعد از استراحت به جای جبران‌کردن، فقط به کار بعدیت برگرد.", "برای استراحت سه دقیقه تایمر بذار و بدون عجله ازش استفاده کن.", "یک فعالیت لذت‌بخش دو دقیقه‌ای انجام بده بدون اینکه به درس فکر کنی.", "وقتی خسته‌ای قبل از ادامه کار یک دقیقه به بدنت فرصت ریکاوری بده.", "امروز یک استراحت کوتاه رو بدون چک‌کردن ساعت انجام بده."]}, {"id": "catastrophizing", "name": "فاجعه‌سازی و پیش‌بینی منفی آینده", "axis": "مسائل ذهنی، انگیزشی و روانشناختی", "challenges": ["ترس اصلیت رو بنویس و مشخص کن چقدر احتمال وقوعش رو می‌دی.", "بدترین سناریوی ذهنت رو بنویس و بعد محتمل‌ترین سناریو رو کنارش قرار بده.", "وقتی گفتی همه‌چیز خراب شد، دقیقاً مشخص کن کدوم بخش خراب شده.", "یک اتفاق ناخوشایند رو تصور کن و سه راه احتمالی برای مدیریتش بنویس.", "از خودت بپرس برای این پیش‌بینی منفی چه شواهد واقعی دارم؟", "کلمه‌های همیشه و هیچ‌وقت رو در یک فکر منفی با گاهی جایگزین کن.", "تصور کن دوستت همین نگرانی رو داشت؛ در یک جمله بهش چی می‌گفتی؟", "یک مشکل رو از صفر تا ده از نظر شدت واقعی ارزیابی کن.", "یک موقعیت سخت گذشته رو به یاد بیار که با وجود نگرانی ازش عبور کردی.", "برای نگرانی امروزت فقط یک اقدام کوچک و قابل‌کنترل مشخص کن."]}, {"id": "family_approval", "name": "وابستگی به تأیید خانواده و دیگران", "axis": "مسائل ذهنی، انگیزشی و روانشناختی", "challenges": ["برای انتخاب یک خوراکی ساده بدون سؤال از دیگران تصمیم بگیر.", "در یک گفت‌وگوی معمولی ترجیحت رو با جمله من ترجیح می‌دم بیان کن.", "وقتی کسی پیشنهادی داد به جای موافقت فوری بگو بررسیش می‌کنم.", "یک تصمیم شخصی کوچیک رو بدون گرفتن تأیید دیگران انجام بده.", "قبل از پرسیدن نظر دیگران، نظر خودت رو در یک خط بنویس.", "در یک مکالمه نظر متفاوتت رو محترمانه و در یک جمله بیان کن.", "وقتی ازت تعریف شد فقط بگو ممنون و تعریف رو رد نکن.", "پنج دقیقه قبل از درخواست اطمینان از دیگران، خودت به موضوع فکر کن.", "یک انتخاب روزمره رو براساس علاقه خودت انجام بده، نه رضایت دیگران.", "برای یک درخواست غیرضروری که دوست نداری انجام بدی، محترمانه نه بگو."]}, {"id": "decision_fatigue", "name": "خستگی تصمیم‌گیری و تحلیل بیش از حد", "axis": "منابع آموزشی و ابزارها", "challenges": ["برای انتخاب میان‌وعده فقط بین دو گزینه تصمیم بگیر.", "برای انتخاب لباس امروز بیشتر از یک دقیقه وقت نذار.", "اولین گزینه قابل‌قبول رو برای یک انتخاب ساده انتخاب کن.", "برای مرتب‌کردن میزت فقط سه وسیله رو انتخاب کن و جابه‌جا نکن.", "برای انتخاب موسیقی فقط یک آهنگ انتخاب کن و همون رو پخش کن.", "برای یک کار روزمره فقط یک معیار انتخاب داشته باش.", "وقتی بین دو گزینه مرددی مزایا و معایب هرکدوم رو در یک خط بنویس.", "برای یک تصمیم کم‌اهمیت تایمر ۶۰ ثانیه‌ای بذار.", "بعد از انتخاب یک گزینه ساده تا پایان روز دوباره بهش فکر نکن.", "سه تصمیم کوچیک فردات رو همین الان مشخص کن تا فردا دوباره انتخاب نکنی."]}, {"id": "impostor_syndrome", "name": "سندرم ایمپاستر و احساس بی‌کفایتی", "axis": "مسائل ذهنی، انگیزشی و روانشناختی", "challenges": ["یک مهارت کوچیک که در ماه گذشته بهترش کردی یادداشت کن.", "وقتی کسی ازت تعریف کرد فقط بگو ممنون و ارزشش رو کم نکن.", "یک موفقیت کوچیک گذشته‌ات رو بدون نسبت‌دادنش به شانس یادآوری کن.", "سه مدرک واقعی از توانایی‌های خودت روی کاغذ بنویس.", "یک اشتباه رو به عنوان بخشی از فرایند یادگیری ببین، نه نشانه بی‌استعدادی.", "وقتی خودت رو ناتوان دیدی به یک موقعیت موفق گذشته فکر کن.", "یک سؤال رو بدون عذرخواهی بابت بلدنبودنش از کسی بپرس.", "یک کار رو بدون منتظر موندن برای احساس آمادگی شروع کن.", "یک پیشرفت کوچک خودت رو با نسخه قبلی خودت مقایسه کن.", "امروز به جای گفتن من بلد نیستم از عبارت هنوز دارم یاد می‌گیرم استفاده کن."]}, {"id": "adhd_focus", "name": "عدم تمرکز و الگوهای ADHD", "axis": "عوامل محیطی، فردی و جسمی", "challenges": ["قبل از شروع کار، فقط سه وسیله‌ی حواس‌پرت‌کن روی میزت رو از جلوی چشمت بردار.", "یک کار روزمره رو به سه قدم ۱ دقیقه‌ای بشکن و فقط قدم اولش رو انجام بده.", "هر وقت وسط کار یک فکر یا کار دیگه یادت اومد، تو ۳ کلمه روی کاغذ پارک کن و به کارت برگرد.", "پنج دقیقه با تایمر دیداری (یا ساعت جلوی چشم) روی یک کار تک‌مرحله‌ای بمون.", "دو دقیقه قبل از شروع مطالعه، ۳۰ ثانیه سریع درجا بزن یا کشش انجام بده تا ذهنت بیدار بشه.", "امروز یک کار تکراری (مثل مرتب کردن کشو) رو با چالش زمان‌دار ۲ دقیقه‌ای انجام بده.", "یک صدای یکنواخت آرام (یا سکوت کامل) انتخاب کن و تا ۵ دقیقه سراغ عوض کردن آهنگ نرو.", "کلید، خودکار یا لیوانت رو دقیقاً سر یک جای ثابت بذار و با صدای بلند بگو کجا گذاشتیش.", "وسط یک گفت‌وگوی کوتاه، ۲ ثانیه قبل از جواب دادن مکث کن و فقط گوش بده.", "بعد از اتمام یک کار ۵ دقیقه‌ای، قبل از پریدن به کار بعدی ۳۰ ثانیه فقط یک نفس عمیق بکش."]}];
     const SUBJECTS = ['زیست','فیزیک','شیمی','ریاضی'];
@@ -1476,6 +1519,8 @@
         dayCaps: [hours, hours, hours, hours, hours, hours, hours],
         taraz: '', contact: '', birthDate: '',
         lateStarter: false, catchUp: true,
+        archived: false, archivedAt: '',
+        planTrack: 'maz', chatrStage: 1,
         roadmap: {
           active: false, startDate: '1405/09/10', endDate: '1405/12/21', speed: 1, includeGen: true,
           selectedIds: [], blocks: [], activeBlockIdx: 0
@@ -1589,6 +1634,9 @@
               });
               if (typeof st.catchUp !== 'boolean') st.catchUp = true;
               if (!st.roadmap) st.roadmap = { active: false, startDate: '1405/09/10', endDate: '1405/12/21', speed: 1, includeGen: true, selectedIds: [], blocks: [], activeBlockIdx: 0 };
+              if (typeof st.archived !== 'boolean') st.archived = false;
+              if (!st.planTrack) st.planTrack = (st.roadmap && st.roadmap.active && st.roadmap.blocks && st.roadmap.blocks.length) ? 'custom' : 'maz';
+              if (!st.chatrStage) st.chatrStage = 1;
             });
             if (!state.tagsBank || !state.tagsBank.length) {
               state.tagsBank = JSON.parse(JSON.stringify(DEFAULT_TAGS));
@@ -1860,6 +1908,8 @@
     function formatPartText(p) {
       if (p.type === 'video') return `${p.title} (${toFa(p.hours)}س)`;
       if (p.type === 'compensation') return `جبران: ${p.title}${p.hours > 1 ? ' (' + toFa(p.hours) + 'س)' : ''}`;
+      if (p.title && p.title.startsWith('تورق سریع')) return p.title;
+      if (p.title && p.title.startsWith('تست زماندار')) return `${p.title}${p.testCount ? ' (' + toFa(p.testCount) + ')' : ''}`;
       if (p.type === 'review') return `مرور: ${p.title}${p.testCount ? ' + تست (' + toFa(p.testCount) + ')' : ''}`;
       if (p.type === 'test') return `${p.title} تست${p.testCount ? ' (' + toFa(p.testCount) + ')' : ''}`;
       return `مطالعه: ${p.title}${p.testCount ? ' + تست (' + toFa(p.testCount) + ')' : ''}`;
@@ -2286,8 +2336,9 @@
     // --- Home Dashboard Logic ---
     function setHomeFilter(f) {
       state.homeFilter = f;
-      ['all','noplan','drop','late'].forEach(k => {
+      ['all','noplan','drop','archived'].forEach(k => {
         const b = document.getElementById('hflt-' + k);
+        if (!b) return;
         b.style.background = k === f ? '#315A74' : 'var(--bg-subtle)';
         b.style.color = k === f ? '#FFFFFF' : 'var(--text-muted)';
       });
@@ -2352,7 +2403,7 @@
 
     function fireBirthdayNotifications() {
       if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
-      state.students.forEach(st => {
+      state.students.filter(st => !st.archived).forEach(st => {
         const diff = getBirthdayStatus(st.birthDate);
         if (diff === 0) {
           try { new Notification('🎉 تولد دانش‌آموز نئولرن!', { body: `امروز تولد ${st.name} است! یادت نره یک پیام تبریک گرم براش بفرستی.` }); } catch(e){}
@@ -2396,7 +2447,7 @@
     function renderHomeBirthdays() {
       const box = document.getElementById('homeBirthdayBanners');
       const todayList = [], soonList = [];
-      state.students.forEach(st => {
+      state.students.filter(st => !st.archived).forEach(st => {
         const diff = getBirthdayStatus(st.birthDate);
         if (diff === 0) todayList.push(st);
         else if (diff !== null && diff > 0) soonList.push({ st, diff });
@@ -2507,7 +2558,7 @@
       const box = document.getElementById('homeReminderBanners');
       if (!box) return;
       let html = '';
-      state.students.forEach(st => {
+      state.students.filter(st => !st.archived).forEach(st => {
         (st.reminders || []).forEach(r => {
           if (!isReminderDue(r, st)) return;
           const badge = r.type === 'dated' ? `📅 ${r.dateJalali}` : '📌 یادداشت هفته بعد';
@@ -2558,9 +2609,13 @@
       renderHomeBirthdays();
       renderHomeReminders();
       const q = (document.getElementById('homeSearchInput').value || '').trim();
-      let readyCount = 0, tarazSum = 0, tarazCnt = 0, alertCount = 0;
+      const activeStudents = state.students.filter(st => !st.archived);
+      const archivedStudents = state.students.filter(st => st.archived);
+      const archBtn = document.getElementById('hflt-archived');
+      if (archBtn) archBtn.textContent = archivedStudents.length ? `آرشیوشده‌ها (${toFa(archivedStudents.length)})` : 'آرشیوشده‌ها';
 
-      state.students.forEach(st => {
+      let readyCount = 0, tarazSum = 0, tarazCnt = 0, alertCount = 0;
+      activeStudents.forEach(st => {
         const ready = hasWeeklyPlan(st);
         if (ready) readyCount++;
         const ti = getStudentLastTarazInfo(st);
@@ -2568,28 +2623,51 @@
         if (!ready || ti.delta < 0) alertCount++;
       });
 
-      document.getElementById('kpiTotalStudents').textContent = toFa(state.students.length);
-      document.getElementById('kpiPlansReady').textContent = `${toFa(readyCount)} از ${toFa(state.students.length)}`;
+      document.getElementById('kpiTotalStudents').textContent = toFa(activeStudents.length);
+      document.getElementById('kpiPlansReady').textContent = `${toFa(readyCount)} از ${toFa(activeStudents.length)}`;
       document.getElementById('kpiAvgTaraz').textContent = tarazCnt ? toFa(Math.round(tarazSum / tarazCnt)) : '—';
       document.getElementById('kpiAlerts').textContent = toFa(alertCount);
 
-      const list = state.students.filter(st => {
+      const pool = state.homeFilter === 'archived' ? archivedStudents : activeStudents;
+      const list = pool.filter(st => {
         if (q && !st.name.includes(q)) return false;
         if (state.homeFilter === 'noplan' && hasWeeklyPlan(st)) return false;
-        if (state.homeFilter === 'late' && !st.lateStarter) return false;
         if (state.homeFilter === 'drop' && getStudentLastTarazInfo(st).delta >= 0) return false;
         return true;
       });
 
+      const baseBudget = BUDGET.filter(b => !b.chatrOnly && b.exam !== 6.5);
       const grid = document.getElementById('homeStudentsGrid');
       grid.innerHTML = list.map(st => {
         const ready = hasWeeklyPlan(st);
-        const exMeta = EXAMS_META[(st.targetExam || 1) - 1] || EXAMS_META[0];
-        const greenCnt = BUDGET.filter(b => st.mastery[b.id] === 'green').length;
-        const pct = Math.round((greenCnt / BUDGET.length) * 100);
+        const trk = getStudentTrack(st);
+        const targetLabel = trk === 'chatr'
+          ? `🪂 چتر نجات · ${getChatrStageObj(st.chatrStage).title} (${getChatrStageObj(st.chatrStage).date})`
+          : trk === 'custom' && st.roadmap && st.roadmap.blocks.length
+            ? `نقشه راه · بازه ${toFa((st.roadmap.blocks[st.roadmap.activeBlockIdx || 0] || {}).num || 1)}`
+            : `${getExamMeta(st.targetExam || 1).title} (${getExamMeta(st.targetExam || 1).date})`;
+        const greenCnt = baseBudget.filter(b => st.mastery[b.id] === 'green').length;
+        const pct = Math.round((greenCnt / Math.max(1, baseBudget.length)) * 100);
         const ti = getStudentLastTarazInfo(st);
         const deltaHtml = ti.delta > 0 ? `<span style="color:var(--green-text)">↑ +${toFa(ti.delta)}</span>` : ti.delta < 0 ? `<span style="color:#DC2626">↓ ${toFa(Math.abs(ti.delta))}</span>` : '';
         const startDayName = DAYS[Number(st.startDay) || 0];
+
+        if (st.archived) {
+          return `
+            <div class="card p-4 space-y-3" style="opacity:0.86">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-extrabold" style="color:var(--brand-deep)">${st.name}</div>
+                  <div class="text-[11px]" style="color:var(--text-muted)">${st.status}${st.archivedAt ? ' · آرشیو در ' + st.archivedAt : ''}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background:var(--yellow-bg);color:var(--yellow-text)">آرشیوشده</span>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t text-xs" style="border-color:var(--border-soft)">
+                <button type="button" onclick="restoreArchivedStudent('${st.id}')" class="flex-1 py-1.5 rounded-xl font-bold text-white" style="background:#166549">↩️ بازگردانی</button>
+                <button type="button" onclick="openPermanentDeleteModal('${st.id}')" class="px-3 py-1.5 rounded-xl font-bold" style="color:#DC2626;background:rgba(220,38,38,0.1)">حذف دائمی</button>
+              </div>
+            </div>`;
+        }
 
         return `
           <div onclick="enterStudent('${st.id}','planner')" class="card p-4 space-y-3 cursor-pointer transition hover:-translate-y-0.5">
@@ -2603,8 +2681,8 @@
 
             <div class="grid grid-cols-2 gap-2 text-xs">
               <div class="subtle-box p-2">
-                <div class="text-[10px]" style="color:var(--text-muted)">آزمون هدف</div>
-                <div class="font-bold mt-0.5">${exMeta.title} (${exMeta.date})</div>
+                <div class="text-[10px]" style="color:var(--text-muted)">آزمون / مسیر هدف</div>
+                <div class="font-bold mt-0.5 truncate" title="${targetLabel}">${targetLabel}</div>
               </div>
               <div class="subtle-box p-2">
                 <div class="text-[10px]" style="color:var(--text-muted)">آخرین تراز / غلط‌ونزده</div>
@@ -2634,7 +2712,7 @@
             </div>
           </div>
         `;
-      }).join('') || `<div class="col-span-full card p-8 text-center text-xs" style="color:var(--text-muted)">دانش‌آموزی با این فیلتر پیدا نشد.</div>`;
+      }).join('') || `<div class="col-span-full card p-8 text-center text-xs" style="color:var(--text-muted)">${state.homeFilter === 'archived' ? 'دانش‌آموز آرشیوشده‌ای وجود ندارد.' : 'دانش‌آموزی با این فیلتر پیدا نشد.'}</div>`;
     }
 
     // --- Modals ---
@@ -2950,14 +3028,45 @@
 
 
 
-    function deleteCurrentStudent() {
-      if (state.students.length <= 1) { toast('حداقل یک پرونده باید باقی بماند'); return; }
+    let pendingPermDeleteId = null;
+    function archiveCurrentStudent() {
       const st = getSt();
-      state.students = state.students.filter(s => s.id !== st.id);
-      state.activeStudentId = state.students[0].id;
+      if (!st) return;
+      st.archived = true;
+      st.archivedAt = new Date().toLocaleDateString('fa-IR');
+      const nextActive = state.students.find(s => !s.archived && s.id !== st.id);
+      if (nextActive) state.activeStudentId = nextActive.id;
       saveState();
       goHome();
-      toast(`پرونده ${st.name} حذف شد`);
+      toast(`پرونده ${st.name} به آرشیو منتقل شد`);
+    }
+    function restoreArchivedStudent(studentId) {
+      const st = state.students.find(s => s.id === studentId);
+      if (!st) return;
+      st.archived = false;
+      st.archivedAt = '';
+      saveState();
+      renderHome();
+      toast(`پرونده ${st.name} از آرشیو بازگردانی شد`);
+    }
+    function openPermanentDeleteModal(studentId) {
+      const st = state.students.find(s => s.id === studentId);
+      if (!st) return;
+      pendingPermDeleteId = studentId;
+      document.getElementById('permDeleteText').textContent = `آیا از حذف دائمی پرونده «${st.name}» مطمئن هستید؟ تمام اطلاعات و آرشیو برنامه‌های او پاک می‌شود و قابل بازگشت نیست.`;
+      openModal('permDeleteModal');
+    }
+    function confirmPermanentDelete() {
+      if (!pendingPermDeleteId) return;
+      if (state.students.length <= 1) { closeModal('permDeleteModal'); toast('حداقل یک پرونده باید در سیستم باقی بماند'); return; }
+      const target = state.students.find(s => s.id === pendingPermDeleteId);
+      state.students = state.students.filter(s => s.id !== pendingPermDeleteId);
+      if (state.activeStudentId === pendingPermDeleteId) state.activeStudentId = state.students[0].id;
+      pendingPermDeleteId = null;
+      closeModal('permDeleteModal');
+      saveState();
+      renderHome();
+      toast(target ? `پرونده ${target.name} برای همیشه حذف شد` : 'پرونده حذف شد');
     }
 
     // --- Full Part Editor (Click ANY card or "+ پارت" to edit title, type, exact test count, hours) ---
@@ -3406,12 +3515,8 @@
       const dates = getStudentJalaliDates(st); st.weekLabel = `${dates[0]} تا ${dates[dates.length - 1]}`;
       saveState(); renderStudentWorkspace();
     }
-    function setExamPhase(p) { getSt().examPhase = p; saveState(); updatePhaseButtons(); }
-    function updatePhaseButtons() {
-      const p = getSt().examPhase || 1, b1 = document.getElementById('phase1Btn'), b2 = document.getElementById('phase2Btn');
-      b1.style.background = p === 1 ? '#315A74' : 'transparent'; b1.style.color = p === 1 ? '#FFFFFF' : 'var(--text-muted)';
-      b2.style.background = p === 2 ? '#315A74' : 'transparent'; b2.style.color = p === 2 ? '#FFFFFF' : 'var(--text-muted)';
-    }
+    function setExamPhase(p) { getSt().examPhase = p; saveState(); }
+    function updatePhaseButtons() {}
 
     function setPoolSubject(subj) {
       state.poolSubject = subj;
@@ -3426,31 +3531,37 @@
 
     function renderTopicPool() {
       const st = getSt(), q = document.getElementById('poolSearchInput').value.trim();
+      const trk = getStudentTrack(st);
+      const chatrStg = trk === 'chatr' ? getChatrStageObj(st.chatrStage) : null;
+      const chatrSet = chatrStg ? new Set(chatrStg.topicIds || []) : null;
       const items = BUDGET.filter(b => {
         if (b.subject !== state.poolSubject) return false;
+        if (b.chatrOnly && trk !== 'chatr') return false;
+        if (b.exam === 6.5 && trk === 'chatr') return false;
         const m = st.mastery[b.id] || 'white';
         if (state.poolFilter === 'exam') {
-          if (st.roadmap && st.roadmap.active && st.roadmap.blocks.length) {
+          if (trk === 'chatr') {
+            if (!chatrSet || !chatrSet.has(b.id)) return false;
+          } else if (trk === 'custom' && st.roadmap && st.roadmap.blocks.length) {
             const blk = st.roadmap.blocks[st.roadmap.activeBlockIdx || 0];
             if (!blk || !(blk.topicIds || []).includes(b.id)) return false;
-          } else if (b.exam !== st.targetExam) return false;
+          } else if (Number(b.exam) !== Number(st.targetExam)) return false;
         }
         if (state.poolFilter === 'yellow' && m !== 'yellow') return false;
         if (state.poolFilter === 'gold' && b.priority !== 'gold') return false;
-        if (st.lateStarter && b.priority === 'optional' && state.poolFilter !== 'all') return false;
         if (q && !b.title.includes(q)) return false;
         return true;
       });
       document.getElementById('topicPoolList').innerHTML = items.map(b => {
         const m = st.mastery[b.id] || 'white', stCls = m === 'green' ? 'st-green' : m === 'yellow' ? 'st-yellow' : 'st-white';
-        const exMeta = EXAMS_META[b.exam - 1];
+        const subMeta = trk === 'chatr' && chatrStg ? chatrStg.date : (b.exam ? getExamMeta(b.exam).date : '');
         return `
           <div draggable="true" ondragstart="onDragTopic(event,'${b.id}')" class="p-2 rounded-xl border text-[11px] flex items-center justify-between gap-1.5 cursor-grab ${stCls}">
             <div class="flex items-center gap-1.5 min-w-0 flex-1">
               <button type="button" onclick="showKonkoorPopover(event,'${b.id}')" class="prio-btn prio-${b.priority}"><span class="prio-dot"></span></button>
               <div onclick="cycleMastery('${b.id}')" class="min-w-0 cursor-pointer">
                 <div class="font-semibold truncate" title="${b.title}">${b.title}</div>
-                <div class="text-[9.5px] opacity-65">${b.grade} · ${exMeta ? exMeta.date : ''}</div>
+                <div class="text-[9.5px] opacity-65">${b.grade}${subMeta ? ' · ' + subMeta : ''}</div>
               </div>
             </div>
             <button type="button" onclick="quickAddTopic('${b.id}')" class="w-5 h-5 rounded-md flex items-center justify-center font-bold shrink-0" style="background:var(--brand-soft);color:var(--brand-deep)">+</button>
@@ -3462,6 +3573,12 @@
 
     function buildPartFromBudget(st, item) {
       const m = st.mastery[item.id] || 'white', cfg = st.subjectCfg[item.subject];
+      if (item.exam === 6.5) {
+        if (item.needsQuickScan && m === 'white') {
+          return { uid: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), topicId: item.id, title: item.quickScanTitle || ('تورق سریع ' + item.title), subject: item.subject, grade: item.grade, type: 'study', testCount: 0, hours: 1 };
+        }
+        return { uid: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), topicId: item.id, title: item.title, subject: item.subject, grade: item.grade, type: 'test', testCount: cfg.partTests, hours: 1 };
+      }
       const type = item.isReview ? 'review' : (m === 'yellow' || m === 'green' ? 'test' : 'study');
       const testCount = type === 'study' ? cfg.studyTests : cfg.partTests;
       return { uid: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,5), topicId: item.id, title: item.title, subject: item.subject, grade: item.grade, type, testCount, hours: 1 };
@@ -3776,14 +3893,18 @@
       const testBySubj  = { 'زیست':[], 'فیزیک':[], 'شیمی':[], 'ریاضی':[] };
       const ovBySubj    = { 'زیست':[], 'فیزیک':[], 'شیمی':[], 'ریاضی':[] };
 
-      // Determine Active Scope IDs (ONLY topics belonging to current active block or target exam!)
-      const hasRoadmap = !!(st.roadmap && st.roadmap.active && st.roadmap.blocks.length);
+      // Determine Active Scope IDs (ONLY topics belonging to current active track/stage/block/exam!)
+      const trk = getStudentTrack(st);
+      const hasRoadmap = trk === 'custom' && !!(st.roadmap && st.roadmap.blocks && st.roadmap.blocks.length);
+      const isChatr = trk === 'chatr';
       const activeBlockIdx = hasRoadmap ? (st.roadmap.activeBlockIdx || 0) : 0;
       const activeScopeIds = new Set();
-      if (hasRoadmap) {
+      if (isChatr) {
+        (getChatrStageObj(st.chatrStage).topicIds || []).forEach(id => activeScopeIds.add(id));
+      } else if (hasRoadmap) {
         ((st.roadmap.blocks[activeBlockIdx] || {}).topicIds || []).forEach(id => activeScopeIds.add(id));
       } else {
-        BUDGET.filter(b => b.exam === st.targetExam).forEach(b => activeScopeIds.add(b.id));
+        BUDGET.filter(b => Number(b.exam) === Number(st.targetExam)).forEach(b => activeScopeIds.add(b.id));
       }
 
       // 1) Place configured Video Classes (exact classDays get strict priority!)
@@ -3929,33 +4050,45 @@
             }
           });
 
-        // B. Review topics in Active Exam/Block (and upcoming exam if block_forward so Maze Exam 7 reviews are NOT skipped!)
-        const includeReviewExams = new Set([st.targetExam]);
-        if (fillMode === 'block_forward' && !hasRoadmap && st.skipUpcomingReviews !== true) {
-          includeReviewExams.add(st.targetExam + 1);
+        // B. Review topics in Active Exam/Stage/Block (and upcoming exam if block_forward so Maze Exam 7 reviews are NOT skipped!)
+        const includeReviewExams = new Set([Number(st.targetExam)]);
+        if (fillMode === 'block_forward' && !hasRoadmap && !isChatr && st.skipUpcomingReviews !== true) {
+          const curExIdx = EXAMS_META.findIndex(e => e.num === Number(st.targetExam));
+          if (curExIdx >= 0 && EXAMS_META[curExIdx + 1]) includeReviewExams.add(EXAMS_META[curExIdx + 1].num);
         }
-        BUDGET.filter(b => b.subject === subj && b.isReview && (st.mastery[b.id] || 'white') === 'white' && (hasRoadmap ? activeScopeIds.has(b.id) : includeReviewExams.has(b.exam)))
+        BUDGET.filter(b => b.subject === subj && b.isReview && (st.mastery[b.id] || 'white') === 'white' && ((hasRoadmap || isChatr) ? activeScopeIds.has(b.id) : includeReviewExams.has(Number(b.exam))))
           .sort((a,b) => a.exam - b.exam)
           .forEach(b => {
             const reqP = getRequiredTestParts(st, b);
             for (let k = 0; k < reqP; k++) {
               testBySubj[subj].push({
                 topicId: b.id, uniqueKey: b.id, title: b.title, subject: subj, grade: b.grade,
-                type: 'review', testCount: cfg.partTests, hours: 1,
-                minDay: openDays[Math.min(k, openDays.length - 1)], priority: b.priority, activeScope: b.exam === st.targetExam
+                type: b.exam === 6.5 ? 'test' : 'review', testCount: cfg.partTests, hours: 1,
+                minDay: openDays[Math.min(k, openDays.length - 1)], priority: b.priority, activeScope: activeScopeIds.has(b.id)
               });
             }
           });
 
-        // C. White Study topics (Active block first; next block ONLY if fillMode === 'block_forward')
+        // C. White Study topics (Active block/stage/exam first; next ONLY if fillMode === 'block_forward')
         const whites = BUDGET.filter(b => {
           if (b.subject !== subj || b.isReview) return false;
+          if (b.chatrOnly && !isChatr) return false;
           if ((st.mastery[b.id] || 'white') !== 'white') return false;
-          if (st.lateStarter && b.priority === 'optional') return false;
           return true;
         });
 
-        if (hasRoadmap) {
+        if (isChatr) {
+          const curIds = activeScopeIds;
+          const nextStg = CHATR_NEJAT_STAGES.find(s => s.num === Number(st.chatrStage) + 1);
+          const nextIds = new Set((nextStg && nextStg.topicIds) || []);
+          const curBase = whites.filter(b => curIds.has(b.id) && b.grade !== 'دوازدهم');
+          const cur12   = whites.filter(b => curIds.has(b.id) && b.grade === 'دوازدهم');
+          for (let i = 0; i < Math.max(curBase.length, cur12.length); i++) {
+            if (curBase[i]) studyBySubj[subj].push(curBase[i]);
+            if (cur12[i])   studyBySubj[subj].push(cur12[i]);
+          }
+          if (fillMode === 'block_forward') whites.filter(b => !curIds.has(b.id) && nextIds.has(b.id)).forEach(b => studyBySubj[subj].push(b));
+        } else if (hasRoadmap) {
           const curIds = new Set((st.roadmap.blocks[activeBlockIdx] || {}).topicIds || []);
           const nextIds = new Set((st.roadmap.blocks[activeBlockIdx + 1] || {}).topicIds || []);
           const curBase = whites.filter(b => curIds.has(b.id) && b.grade !== 'دوازدهم');
@@ -3966,9 +4099,9 @@
           }
           if (fillMode === 'block_forward') whites.filter(b => nextIds.has(b.id)).forEach(b => studyBySubj[subj].push(b));
         } else {
-          const curBase = whites.filter(b => b.exam === st.targetExam && b.grade !== 'دوازدهم');
-          const cur12   = whites.filter(b => b.exam === st.targetExam && b.grade === 'دوازدهم');
-          const nextEx  = whites.filter(b => b.exam > st.targetExam);
+          const curBase = whites.filter(b => Number(b.exam) === Number(st.targetExam) && b.grade !== 'دوازدهم');
+          const cur12   = whites.filter(b => Number(b.exam) === Number(st.targetExam) && b.grade === 'دوازدهم');
+          const nextEx  = whites.filter(b => Number(b.exam) > Number(st.targetExam) && b.exam !== 6.5);
           for (let i = 0; i < Math.max(curBase.length, cur12.length); i++) {
             if (curBase[i]) studyBySubj[subj].push(curBase[i]);
             if (cur12[i])   studyBySubj[subj].push(cur12[i]);
@@ -4076,7 +4209,7 @@
                 });
                 pendingTestsFromStudies[subj]++;
               }
-              return { uid: `st_${d}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`, topicId: b.id, title: b.title, subject: subj, grade: b.grade, type: 'study', testCount: cfg.studyTests, hours: 1 };
+              return { uid: `st_${d}_${Date.now()}_${Math.random().toString(36).slice(2,5)}`, topicId: b.id, title: (b.needsQuickScan && b.quickScanTitle) ? b.quickScanTitle : b.title, subject: subj, grade: b.grade, type: 'study', testCount: b.needsQuickScan ? 0 : cfg.studyTests, hours: 1 };
             }
           }
           return null;
@@ -4134,14 +4267,34 @@
       toast('چیدمان هوشمند طبیعی (تکمیل بازه فعال، بدون تکرار تست در یک روز و ردیابی ویدیوها) انجام شد');
     }
 
-    function clearWeekPlan() { const st = getSt(); st.weekPlan = [[],[],[],[],[],[],[]]; st.challenges = ['','','','','','','']; saveState(); renderMatrix(); toast('جدول هفته پاک شد'); }
+    function clearWeekPlan() {
+      const st = getSt();
+      const lockedDays = st.lockedDays || [false,false,false,false,false,false,false];
+      const lockedSubjs = st.lockedSubjects || {};
+      let keptCount = 0;
+      for (let d = 0; d < 7; d++) {
+        if (lockedDays[d]) {
+          keptCount += (st.weekPlan[d] || []).length;
+          continue;
+        }
+        const kept = (st.weekPlan[d] || []).filter(p => lockedSubjs[p.subject]);
+        keptCount += kept.length;
+        st.weekPlan[d] = kept;
+        st.challenges[d] = '';
+      }
+      saveState(); renderMatrix();
+      toast(keptCount ? 'جدول پاک شد (موارد قفل‌شده حفظ شدند)' : 'جدول هفته پاک شد');
+    }
     function updateWeekMeta() { const st = getSt(); st.advisorNote = document.getElementById('advisorNoteInput').value; st.commitment = document.getElementById('commitmentInput').value; saveState(); }
     function updateTargetExam(val) {
       const st = getSt();
-      if (st.roadmap && st.roadmap.active && st.roadmap.blocks.length) {
+      const trk = getStudentTrack(st);
+      if (trk === 'chatr') {
+        st.chatrStage = Number(val) || 1;
+      } else if (trk === 'custom' && st.roadmap && st.roadmap.blocks.length) {
         st.roadmap.activeBlockIdx = Number(val) || 0;
         renderPlannerAdvisorBanner();
-      renderPlannerReminders();
+        renderPlannerReminders();
       } else {
         st.targetExam = Number(val) || 1;
       }
@@ -4228,7 +4381,8 @@
       state.paintMode = m;
       ['cycle','green','yellow','white'].forEach(k => { const b = document.getElementById('paint-' + k); b.style.background = k === m ? '#315A74' : 'transparent'; b.style.color = k === m ? '#FFFFFF' : (k === 'green' ? 'var(--green-text)' : k === 'yellow' ? 'var(--yellow-text)' : 'var(--text-muted)'); });
     }
-    function markSubjectExam(subj, exNum, status) { const st = getSt(); if (!st.committedMastery) st.committedMastery = { ...st.mastery }; BUDGET.filter(b => b.subject === subj && b.exam === exNum).forEach(b => { st.mastery[b.id] = status; st.committedMastery[b.id] = status; }); saveState(); renderStudentStats(); renderTracker(); }
+    function markSubjectExam(subj, exNum, status) { const st = getSt(); if (!st.committedMastery) st.committedMastery = { ...st.mastery }; BUDGET.filter(b => !b.chatrOnly && b.subject === subj && Number(b.exam) === Number(exNum)).forEach(b => { st.mastery[b.id] = status; st.committedMastery[b.id] = status; }); saveState(); renderStudentStats(); renderTracker(); }
+    function markChatrStageSubj(subj, stageNum, status) { const st = getSt(); if (!st.committedMastery) st.committedMastery = { ...st.mastery }; const stgSet = new Set((getChatrStageObj(stageNum).topicIds) || []); BUDGET.filter(b => b.subject === subj && stgSet.has(b.id)).forEach(b => { st.mastery[b.id] = status; st.committedMastery[b.id] = status; }); saveState(); renderStudentStats(); renderTracker(); }
     function renderTracker() {
       const st = getSt(), subj = state.trackerSubject, prioF = document.getElementById('trackerPrioFilter').value;
       if (subj === 'ویدیو') {
@@ -4319,8 +4473,49 @@
           </div>` : '<div class="card p-6 text-center text-xs" style="color:var(--text-muted)">در این بازه مبحثی از این درس نیست</div>';
         return;
       }
+      if (getStudentTrack(st) === 'chatr') {
+        const stagesToRender = trackerBlockOnly ? [getChatrStageObj(st.chatrStage)] : CHATR_NEJAT_STAGES;
+        stagesToRender.forEach(stg => {
+          const stgSet = new Set(stg.topicIds || []);
+          const items = BUDGET.filter(b => b.subject === subj && stgSet.has(b.id) && !(prioF === 'gold' && b.priority !== 'gold') && !(prioF === 'gold_imp' && b.priority === 'optional'));
+          if (!items.length) return;
+          const done = items.filter(b => st.mastery[b.id] === 'green').length;
+          const isCur = stg.num === Number(st.chatrStage);
+          html += `
+            <div class="card p-3.5 space-y-2.5" style="${isCur ? 'border-color:#FF6B5B' : ''}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg" style="background:${isCur ? 'var(--challenge-bg)' : 'var(--brand-soft)'};color:${isCur ? 'var(--challenge-accent)' : 'var(--brand-deep)'}">🪂 چتر نجات · ${stg.title} · ${stg.date}</span>
+                  <span class="text-[11px]" style="color:var(--text-muted)">${toFa(done)} از ${toFa(items.length)} سبز</span>
+                </div>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="markChatrStageSubj('${subj}',${stg.num},'green')" class="px-2 py-1 rounded-lg text-[10.5px] font-bold" style="background:var(--green-bg);color:var(--green-text)">همه سبز</button>
+                  <button type="button" onclick="markChatrStageSubj('${subj}',${stg.num},'yellow')" class="px-2 py-1 rounded-lg text-[10.5px] font-bold" style="background:var(--yellow-bg);color:var(--yellow-text)">همه زرد</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                ${items.map(b => {
+                  const m = st.mastery[b.id] || 'white', stCls = m === 'green' ? 'st-green' : m === 'yellow' ? 'st-yellow' : 'st-white';
+                  return `
+                    <div onclick="cycleMastery('${b.id}', state.paintMode)" class="p-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 cursor-pointer transition ${stCls}">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <button type="button" onclick="showKonkoorPopover(event,'${b.id}')" class="prio-btn prio-${b.priority}"><span class="prio-dot"></span></button>
+                        <div class="min-w-0"><div class="font-semibold truncate" title="${b.title}">${b.title}</div><div class="text-[10px] opacity-65">${b.grade}${b.isReview ? ' · مرور' : ''}</div></div>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="openTopicRuleModal(event,'${b.id}')" title="تنظیم تعداد پارت یا تست برای سبز شدن" class="text-[10px] px-1 rounded opacity-60 hover:opacity-100" style="background:rgba(0,0,0,0.06)">${(st.topicRules||{})[b.id] ? (st.topicRules[b.id].mode==='tests' ? toFa(st.topicRules[b.id].target)+'ت' : toFa(st.topicRules[b.id].target)+'پ') : (b.reqTestParts ? toFa(b.reqTestParts)+'پ' : '⚙')}</button>
+                        <span class="text-[10px] font-bold opacity-75">${m === 'green' ? 'سبز' : m === 'yellow' ? 'زرد' : 'سفید'}</span>
+                      </div>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>`;
+        });
+        document.getElementById('trackerContainer').innerHTML = html || '<div class="card p-6 text-center text-xs" style="color:var(--text-muted)">مبحثی در این فیلتر نیست</div>';
+        return;
+      }
       EXAMS_META.forEach(ex => {
-        const items = BUDGET.filter(b => b.subject === subj && b.exam === ex.num && !(prioF === 'gold' && b.priority !== 'gold') && !(prioF === 'gold_imp' && b.priority === 'optional'));
+        const items = BUDGET.filter(b => !b.chatrOnly && b.subject === subj && Number(b.exam) === Number(ex.num) && !(prioF === 'gold' && b.priority !== 'gold') && !(prioF === 'gold_imp' && b.priority === 'optional'));
         if (!items.length) return;
         const done = items.filter(b => st.mastery[b.id] === 'green').length;
         html += `
@@ -4345,7 +4540,7 @@
                       <div class="min-w-0"><div class="font-semibold truncate" title="${b.title}">${b.title}</div><div class="text-[10px] opacity-65">${b.grade}${b.isReview ? ' · مرور' : ''}</div></div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                      <button type="button" onclick="openTopicRuleModal(event,'${b.id}')" title="تنظیم تعداد پارت یا تست برای سبز شدن" class="text-[10px] px-1 rounded opacity-60 hover:opacity-100" style="background:rgba(0,0,0,0.06)">${(st.topicRules||{})[b.id] ? (st.topicRules[b.id].mode==='tests' ? toFa(st.topicRules[b.id].target)+'ت' : toFa(st.topicRules[b.id].target)+'پ') : '⚙'}</button>
+                      <button type="button" onclick="openTopicRuleModal(event,'${b.id}')" title="تنظیم تعداد پارت یا تست برای سبز شدن" class="text-[10px] px-1 rounded opacity-60 hover:opacity-100" style="background:rgba(0,0,0,0.06)">${(st.topicRules||{})[b.id] ? (st.topicRules[b.id].mode==='tests' ? toFa(st.topicRules[b.id].target)+'ت' : toFa(st.topicRules[b.id].target)+'پ') : (b.reqTestParts ? toFa(b.reqTestParts)+'پ' : '⚙')}</button>
                       <span class="text-[10px] font-bold opacity-75">${m === 'green' ? 'سبز' : m === 'yellow' ? 'زرد' : 'سفید'}</span>
                     </div>
                   </div>`;
@@ -4434,7 +4629,7 @@
       const st = getSt(), res = (st.examResults || []).slice().sort((a,b) => a.exam - b.exam);
       document.getElementById('examResultsChips').innerHTML = res.map(r => `
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-semibold subtle-box">
-          <strong>آزمون ${toFa(r.exam)}:</strong>
+          <strong>${r.exam === 6.5 ? 'آزمون هدیه (۱۱ دی)' : 'آزمون ' + toFa(r.exam)}:</strong>
           ${r.taraz ? `تراز ${toFa(r.taraz)}` : ''}
           ${(r.wrong || r.blank) ? `| غلط ${toFa(r.wrong)} · نزده ${toFa(r.blank)}` : ''}
           <button type="button" onclick="deleteExamResult(${r.exam})" class="opacity-50 hover:opacity-100">✕</button>
@@ -4445,7 +4640,7 @@
     function renderExamCharts() {
       if (typeof Chart === 'undefined') return;
       const st = getSt(), res = (st.examResults || []).slice().sort((a,b) => a.exam - b.exam);
-      const labels = res.map(r => 'آزمون ' + toFa(r.exam));
+      const labels = res.map(r => r.exam === 6.5 ? 'هدیه ۱۱ دی' : 'آزمون ' + toFa(r.exam));
       const textColor = state.darkMode ? '#CBD5E1' : '#475569';
       const gridColor = state.darkMode ? 'rgba(148,184,212,0.12)' : 'rgba(49,90,116,0.1)';
 
@@ -4604,7 +4799,8 @@
       closeModal('exportModal');
       document.body.classList.remove('print-portrait');
       const st = getSt(), sDays = getStudentDays(st), jDates = getStudentJalaliDates(st);
-      const exMeta = EXAMS_META[(st.targetExam || 1) - 1] || EXAMS_META[0];
+      const trk = getStudentTrack(st);
+      const exMeta = trk === 'chatr' ? { title: 'چتر نجات · ' + getChatrStageObj(st.chatrStage).title, date: getChatrStageObj(st.chatrStage).date } : getExamMeta(st.targetExam || 1);
       const wk = GENERAL_26W[(st.genWeek || 1) - 1] || GENERAL_26W[0];
       let tableRows = '';
 
@@ -4657,7 +4853,12 @@
           </tr>
           <tr>
             <td style="background:#315A74;color:#FFFFFF;border:1px solid #315A74;padding:5px;font-weight:700;font-size:10px;text-align:center">جمع ساعت</td>
-            ${sDays.map((_, d) => `<td style="background:#F8F5F0;border:1px solid #CBD5E1;padding:5px;text-align:center;font-weight:800;font-size:10px;color:#315A74">${toFa(getDayHours(st, d) + (mode==='both'?1:0))} ساعت</td>`).join('')}
+            ${sDays.map((_, d) => {
+              const gItems = getGenDayItems(st, d);
+              const gCap = (st.genDayCaps && st.genDayCaps[d] !== undefined) ? Number(st.genDayCaps[d]) : 1;
+              const genH = mode === 'both' ? (gItems.length ? gItems.length : (st.examDays[d] ? 0 : gCap)) : 0;
+              return `<td style="background:#F8F5F0;border:1px solid #CBD5E1;padding:5px;text-align:center;font-weight:800;font-size:10px;color:#315A74">${toFa(getDayHours(st, d) + genH)} ساعت</td>`;
+            }).join('')}
           </tr>`;
       }
 
@@ -4753,7 +4954,12 @@
       specRows.push(['لغات شبانه', wk.vocab]);
       specRows.push(['روتین مطالعه', ...sDays.map((_, d) => (st.routines[d]||[]).map(r => r.text).join('\n'))]);
       specRows.push(['چالش کوچک', ...sDays.map((_, d) => st.challenges[d] || '')]);
-      specRows.push(['جمع ساعت روز', ...sDays.map((_, d) => `${getDayHours(st, d) + 1} ساعت`)]);
+      specRows.push(['جمع ساعت روز', ...sDays.map((_, d) => {
+        const gItems = getGenDayItems(st, d);
+        const gCap = (st.genDayCaps && st.genDayCaps[d] !== undefined) ? Number(st.genDayCaps[d]) : 1;
+        const genH = gItems.length ? gItems.length : (st.examDays[d] ? 0 : gCap);
+        return `${getDayHours(st, d) + genH} ساعت`;
+      })]);
 
       const ws1 = XLSX.utils.aoa_to_sheet(specRows);
       ws1['!cols'] = [{ wch: 16 }, ...sDays.map(() => ({ wch: 28 }))];
@@ -4789,7 +4995,9 @@
 
     function getTopicRule(st, topicId) {
       const r = (st.topicRules || {})[topicId];
-      return r ? r : { mode: 'parts', target: 2 };
+      if (r) return r;
+      const b = BUDGET.find(x => x.id === topicId);
+      return { mode: 'parts', target: (b && b.reqTestParts) ? b.reqTestParts : 2 };
     }
 
     function getRequiredTestParts(st, item) {
@@ -4946,9 +5154,13 @@
     // Roadmap Block Prev/Next Sync
     function shiftRoadmapBlockView(delta) {
       const st = getSt();
-      if (!st.roadmap || !st.roadmap.active || !st.roadmap.blocks.length) return;
-      const maxIdx = st.roadmap.blocks.length - 1;
-      st.roadmap.activeBlockIdx = Math.max(0, Math.min(maxIdx, (st.roadmap.activeBlockIdx || 0) + delta));
+      const trk = getStudentTrack(st);
+      if (trk === 'chatr') {
+        st.chatrStage = Math.max(1, Math.min(CHATR_NEJAT_STAGES.length, (Number(st.chatrStage) || 1) + delta));
+      } else if (trk === 'custom' && st.roadmap && st.roadmap.blocks.length) {
+        const maxIdx = st.roadmap.blocks.length - 1;
+        st.roadmap.activeBlockIdx = Math.max(0, Math.min(maxIdx, (st.roadmap.activeBlockIdx || 0) + delta));
+      } else { return; }
       saveState();
       populatePlannerTargetDropdown();
       renderPlannerAdvisorBanner();
@@ -4963,12 +5175,23 @@
     }
     function updateRoadmapBlockNavUI() {
       const st = getSt();
-      const isRm = st.roadmap && st.roadmap.active && st.roadmap.blocks.length;
+      const trk = getStudentTrack(st);
+      const isRm = trk === 'custom' && st.roadmap && st.roadmap.blocks.length;
+      const isCh = trk === 'chatr';
       const pNav = document.getElementById('poolBlockNav');
       const tNav = document.getElementById('trackerBlockNav');
-      if (!isRm) {
+      if (!isRm && !isCh) {
         if (pNav) pNav.classList.add('hidden');
         if (tNav) tNav.classList.add('hidden');
+        return;
+      }
+      if (isCh) {
+        const stg = getChatrStageObj(st.chatrStage);
+        if (pNav) { pNav.classList.remove('hidden'); document.getElementById('poolBlockLabel').textContent = `${stg.title} (${stg.date})`; }
+        if (tNav) {
+          tNav.classList.remove('hidden');
+          document.getElementById('trackerBlockToggleBtn').textContent = trackerBlockOnly ? `فقط ${stg.title} ✓` : `همه مراحل (${stg.title})`;
+        }
         return;
       }
       const blk = st.roadmap.blocks[st.roadmap.activeBlockIdx || 0] || st.roadmap.blocks[0];
@@ -4983,8 +5206,9 @@
     function renderStudentStats() {
       const st = getSt();
       let g = 0, y = 0;
-      BUDGET.forEach(b => { const m = st.mastery[b.id] || 'white'; if (m === 'green') g++; else if (m === 'yellow') y++; });
-      const pct = Math.round((g / BUDGET.length) * 100);
+      const baseB = BUDGET.filter(b => !b.chatrOnly && b.exam !== 6.5);
+      baseB.forEach(b => { const m = st.mastery[b.id] || 'white'; if (m === 'green') g++; else if (m === 'yellow') y++; });
+      const pct = Math.round((g / Math.max(1, baseB.length)) * 100);
       document.getElementById('heroAvatarChar').textContent = (st.name || 'ن').trim().charAt(0);
       document.getElementById('heroStudentName').textContent = st.name;
       document.getElementById('heroStudentMeta').textContent = `${st.status} · ${st.taraz || 'تجربی'} · ${toFa(st.defaultHours)}س روزانه`;
@@ -4999,7 +5223,7 @@
       const sH = { 'زیست':0, 'فیزیک':0, 'شیمی':0, 'ریاضی':0 };
       Array.from({length: nDays}, (_, i) => i).forEach(d => (st.weekPlan[d]||[]).forEach(p => { if (sH[p.subject] !== undefined) sH[p.subject] += (p.hours || 1); }));
       document.getElementById('statSubjBalance').innerHTML = SUBJECTS.map(sj => `<span>${sj}: <strong style="color:var(--brand-deep)">${toFa(sH[sj])}س</strong></span>`).join(' · ');
-      document.getElementById('statLateBadge').classList.toggle('hidden', !st.lateStarter);
+      // statLateBadge removed
     }
 
     function renderStudentWorkspace() {
@@ -5012,7 +5236,7 @@
       renderPlannerAdvisorBanner();
       renderPlannerReminders();
       renderReviewExamBanner();
-      document.getElementById('lateStarterToggle').checked = !!st.lateStarter;
+      // lateStarterToggle removed
       const fm = st.fillMode || (st.catchUp === false ? 'block_only' : 'block_forward');
       const fmEl = document.getElementById('fillModeSelect');
       if (fmEl) fmEl.value = fm;
@@ -5287,10 +5511,79 @@
       renderRmBlocksTable();
     }
 
+    function setStudentTrack(track) {
+      const st = getSt();
+      st.planTrack = track;
+      st.roadmap.active = (track === 'custom' && st.roadmap.blocks && st.roadmap.blocks.length > 0);
+      if (track === 'chatr' && !st.chatrStage) st.chatrStage = 1;
+      saveState();
+      renderRoadmapTab();
+      populatePlannerTargetDropdown();
+      renderPlannerAdvisorBanner();
+      renderReviewExamBanner();
+      updateRoadmapBlockNavUI();
+      renderTopicPool();
+      const lbls = { maz: 'بودجه‌بندی عادی ماز فعال شد', chatr: 'مسیر چتر نجات ماز فعال شد 🪂', custom: 'بخش نقشه راه اختصاصی باز شد' };
+      toast(lbls[track] || 'مسیر تغییر کرد');
+    }
+
+    function selectChatrStage(stageNum) {
+      const st = getSt();
+      st.planTrack = 'chatr';
+      st.roadmap.active = false;
+      st.chatrStage = Number(stageNum) || 1;
+      saveState();
+      renderRoadmapTab();
+      populatePlannerTargetDropdown();
+      updateRoadmapBlockNavUI();
+      renderTopicPool();
+      const stg = getChatrStageObj(st.chatrStage);
+      toast(`چتر نجات روی ${stg.title} (${stg.date}) تنظیم شد`);
+    }
+
+    function renderChatrNejatPanel() {
+      const st = getSt();
+      const curStage = Number(st.chatrStage) || 1;
+      const allUnique = new Set();
+      CHATR_NEJAT_STAGES.forEach(s => (s.topicIds || []).forEach(id => allUnique.add(id)));
+      const doneUnique = Array.from(allUnique).filter(id => st.mastery[id] === 'green').length;
+      const overallPct = allUnique.size ? Math.round((doneUnique / allUnique.size) * 100) : 0;
+      const badge = document.getElementById('chatrOverallPctBadge');
+      if (badge) badge.textContent = `پیشرفت کل چتر نجات: ${toFa(overallPct)}٪ (${toFa(doneUnique)} از ${toFa(allUnique.size)} گام)`;
+
+      const grid = document.getElementById('chatrStagesGrid');
+      if (!grid) return;
+      grid.innerHTML = CHATR_NEJAT_STAGES.map(stg => {
+        const ids = stg.topicIds || [];
+        const done = ids.filter(id => st.mastery[id] === 'green').length;
+        const pct = ids.length ? Math.round((done / ids.length) * 100) : 0;
+        const isActive = stg.num === curStage;
+        const isDone = ids.length > 0 && pct === 100;
+        const subjCounts = SUBJECTS.map(sj => {
+          const c = ids.filter(id => { const b = BUDGET.find(x => x.id === id); return b && b.subject === sj; }).length;
+          return c ? `<span class="px-1.5 py-0.5 rounded-md text-[9.5px] font-bold subj-badge-${sj}">${sj} ${toFa(c)}</span>` : '';
+        }).join('');
+        return `
+          <div onclick="selectChatrStage(${stg.num})" class="rm3d-card ${isActive ? 'is-active' : isDone ? 'is-done' : ''}">
+            <span class="rm3d-pin ${isActive ? 'active' : isDone ? 'done' : 'upcoming'}">${isActive ? '📍 مرحله فعال' : isDone ? '✓ تکمیل' : stg.title}</span>
+            <div class="flex items-center justify-between gap-2 mt-1">
+              <div class="text-xs font-extrabold" style="color:var(--brand-deep)">${stg.title} · ${stg.date}</div>
+              <span class="text-[10px] font-extrabold" style="color:${isActive ? '#FF6B5B' : isDone ? '#166549' : 'var(--brand-mid)'}">${toFa(pct)}٪</span>
+            </div>
+            <div class="text-[10.5px] mt-0.5" style="color:var(--text-muted)">${stg.desc}</div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden my-2" style="background:var(--bg-subtle)">
+              <div class="h-full rounded-full transition-all" style="width:${pct}%;background:${isActive ? '#FF6B5B' : isDone ? '#2E8B57' : '#4E80A8'}"></div>
+            </div>
+            <div class="flex flex-wrap gap-1">${subjCounts}</div>
+          </div>`;
+      }).join('');
+    }
+
     function toggleActivateCustomRoadmap() {
       const st = getSt();
       if (!st.roadmap.blocks || !st.roadmap.blocks.length) { toast('ابتدا روی «چیدمان بودجه‌بندی» کلیک کنید'); return; }
       st.roadmap.active = !st.roadmap.active;
+      st.planTrack = st.roadmap.active ? 'custom' : 'maz';
       saveState();
       renderRoadmapTab();
       populatePlannerTargetDropdown();
@@ -5435,6 +5728,21 @@
 
     function renderRoadmapTab() {
       const st = getSt();
+      const trk = getStudentTrack(st);
+      ['maz','chatr','custom'].forEach(k => {
+        const b = document.getElementById('trkBtn-' + k);
+        if (!b) return;
+        b.style.background = k === trk ? '#4E80A8' : 'transparent';
+        b.style.color = k === trk ? '#FFFFFF' : 'var(--text-muted)';
+      });
+      const cnPanel = document.getElementById('chatrNejatPanel');
+      const cuPanel = document.getElementById('customRoadmapPanel');
+      if (cnPanel) cnPanel.classList.toggle('hidden', trk !== 'chatr');
+      if (cuPanel) cuPanel.classList.toggle('hidden', trk === 'chatr');
+      if (trk === 'chatr') {
+        renderChatrNejatPanel();
+        return;
+      }
       ensureRoadmapSelectedIds(st);
       document.getElementById('rmStartDate').value = st.roadmap.startDate || '1405/09/10';
       document.getElementById('rmEndDate').value = st.roadmap.endDate || '1405/12/21';
@@ -5599,11 +5907,16 @@
 
     function shiftActiveTarget(delta) {
       const st = getSt();
-      if (st.roadmap && st.roadmap.active && st.roadmap.blocks.length) {
+      const trk = getStudentTrack(st);
+      if (trk === 'chatr') {
+        st.chatrStage = Math.max(1, Math.min(CHATR_NEJAT_STAGES.length, (Number(st.chatrStage) || 1) + delta));
+      } else if (trk === 'custom' && st.roadmap && st.roadmap.blocks.length) {
         const maxIdx = st.roadmap.blocks.length - 1;
         st.roadmap.activeBlockIdx = Math.max(0, Math.min(maxIdx, (st.roadmap.activeBlockIdx || 0) + delta));
       } else {
-        st.targetExam = Math.max(1, Math.min(EXAMS_META.length, (Number(st.targetExam) || 1) + delta));
+        const curIdx = EXAMS_META.findIndex(e => e.num === Number(st.targetExam));
+        const nextIdx = Math.max(0, Math.min(EXAMS_META.length - 1, (curIdx >= 0 ? curIdx : 0) + delta));
+        st.targetExam = EXAMS_META[nextIdx].num;
       }
       saveState();
       populatePlannerTargetDropdown();
@@ -5616,7 +5929,15 @@
 
     function populatePlannerTargetDropdown() {
       const st = getSt(), sel = document.getElementById('targetExamSelect'), lbl = document.getElementById('targetExamNavLabel');
-      if (st.roadmap && st.roadmap.active && st.roadmap.blocks.length) {
+      const trk = getStudentTrack(st);
+      if (trk === 'chatr') {
+        const stg = getChatrStageObj(st.chatrStage);
+        if (sel) {
+          sel.innerHTML = CHATR_NEJAT_STAGES.map(s => `<option value="${s.num}">چتر نجات · ${s.title} (${s.date})</option>`).join('');
+          sel.value = stg.num;
+        }
+        if (lbl) lbl.textContent = `🪂 چتر نجات · ${stg.title} (${stg.date})`;
+      } else if (trk === 'custom' && st.roadmap && st.roadmap.blocks.length) {
         const idx = st.roadmap.activeBlockIdx || 0;
         const blk = st.roadmap.blocks[idx] || st.roadmap.blocks[0];
         if (sel) {
@@ -5625,11 +5946,10 @@
         }
         if (lbl) lbl.textContent = `بازه ${toFa(blk.num)} (${blk.dateRange})`;
       } else {
-        const exNum = Number(st.targetExam) || 1;
-        const ex = EXAMS_META.find(e => e.num === exNum) || EXAMS_META[0];
+        const ex = getExamMeta(st.targetExam || 1);
         if (sel) {
           sel.innerHTML = EXAMS_META.map(e => `<option value="${e.num}">${e.title} · ${e.date}</option>`).join('');
-          sel.value = exNum;
+          sel.value = ex.num;
         }
         if (lbl) lbl.textContent = `${ex.title} · ${ex.date}`;
       }
@@ -5780,7 +6100,7 @@
         source: sourceTag,
         planDays: nDays,
         startDay: st.startDay,
-        customStartDate: st.customStartDate || '',
+        customStartIso: st.customStartIso || null,
         weekOffset: st.weekOffset || 0,
         weekLabel: `${jD[0]} تا ${jD[jD.length - 1]}`,
         totalHours,
@@ -5913,7 +6233,7 @@
       if (!arc) return;
       st.planDays = arc.planDays || 7;
       st.startDay = arc.startDay || 0;
-      st.customStartDate = arc.customStartDate || '';
+      st.customStartIso = arc.customStartIso || null;
       st.weekOffset = arc.weekOffset || 0;
       st.weekPlan = JSON.parse(JSON.stringify(arc.weekPlan || [[],[],[],[],[],[],[]]));
       st.genWeekPlan = JSON.parse(JSON.stringify(arc.genWeekPlan || [[],[],[],[],[],[],[]]));
@@ -5958,7 +6278,7 @@
       const opts = EXAMS_META.map(e => `<option value="${e.num}">${e.title} · ${e.date}</option>`).join('');
       const te = document.getElementById('targetExamSelect');
       if (te) te.innerHTML = opts;
-      document.getElementById('resExamSelect').innerHTML = EXAMS_META.map(e => `<option value="${e.num}">${e.title}</option>`).join('');
+      document.getElementById('resExamSelect').innerHTML = EXAMS_META.map(e => `<option value="${e.num}">${e.title} (${e.date})</option>`).join('');
     }
 
     document.addEventListener('click', (e) => {
@@ -5995,7 +6315,7 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
         saveState();
-        if (typeof ghPushNow === 'function' && ghConfig && ghConfig.token) ghPushNow();
+        if (typeof cloudPushGist === 'function' && ghCfg && ghCfg.token) cloudPushGist(false);
         else toast('تغییرات ذخیره شد ✓');
         return;
       }
